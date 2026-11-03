@@ -5,7 +5,7 @@ import { assertIntegerInRange, assertNonEmptyString } from '../../core/validate'
 import { EdValidationError } from '../../core/errors';
 import { readResource } from '../../core/cache';
 import type { EdContext } from '../../core/context';
-import type { CloudNode, CloudEntry } from '../../types';
+import type { CloudNode, CloudEntry, CloudFileNode } from '../../types';
 
 export interface GetCloudOptions {
   depth?: number;
@@ -135,4 +135,74 @@ export class CloudNamespace {
       mockMode: options.mockMode,
     });
   };
+
+  /**
+   * Create and upload a text file to a parent folder in the EcoleDirecte cloud.
+   *
+   * @example
+   * ```ts
+   * const fileNode = await ld.cloud.uploadTextFile('Hello world', 'notes.txt', parentFolder);
+   * ```
+   */
+  uploadTextFile = async (
+    content: string,
+    filename: string,
+    parentNode: CloudNode,
+    options: UploadCloudFileOptions = {},
+  ): Promise<CloudNode> => {
+    assertNonEmptyString(content, 'content');
+    assertNonEmptyString(filename, 'filename');
+    const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+    return this.uploadFile(blob, parentNode, filename, options);
+  };
+
+  /**
+   * Alias for {@link uploadTextFile}.
+   */
+  createTextFile = this.uploadTextFile;
+
+  /**
+   * Update (overwrite) an existing text file in the EcoleDirecte cloud with new text content.
+   *
+   * @example
+   * ```ts
+   * const updatedNode = await ld.cloud.updateTextFile('Updated text content', fileNode);
+   * ```
+   */
+  updateTextFile = async (
+    content: string,
+    fileNode: CloudFileNode,
+    options: UploadCloudFileOptions = {},
+  ): Promise<CloudNode> => {
+    requireCurrentAccount(this.ctx);
+    assertNonEmptyString(content, 'content');
+    if (!fileNode || typeof fileNode.id !== 'string') {
+      throw new EdValidationError('fileNode must be a valid CloudFileNode', 'INVALID_ARGUMENT');
+    }
+    const sep = fileNode.id.includes('/') ? '/' : '\\';
+    const parts = fileNode.id.split(sep);
+    parts.pop(); // remove filename
+    const parentDest = parts.join(sep);
+    assertNonEmptyString(parentDest, 'fileNode.id (parent path)');
+
+    const filename = fileNode.libelle;
+    assertNonEmptyString(filename, 'fileNode.libelle');
+
+    const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+    const endpoint = `/televersement.awp?verbe=post&mode=CLOUD&dest=${encodeURIComponent(parentDest)}`;
+
+    const form = new FormData();
+    form.append('file', blob, filename);
+
+    return edFetch<CloudNode>(this.ctx, endpoint, {
+      body: form,
+      skipQueue: true,
+      mockMode: options.mockMode,
+    });
+  };
+
+  /**
+   * Alias for {@link updateTextFile}.
+   */
+  editTextFile = this.updateTextFile;
 }

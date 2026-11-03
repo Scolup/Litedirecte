@@ -188,6 +188,41 @@ describe('Cloud Module', () => {
     expect(result.id).toBe('node_file');
     expect(result.libelle).toBe('test.pdf');
   });
+
+  it('creates and updates text files with text helpers', async () => {
+    globalThis.fetch = async (input, init) => {
+      const urlStr = input.toString();
+      const method = init?.method || 'GET';
+      lastRequest = { url: urlStr, method, body: init?.body };
+
+      return new Response(
+        JSON.stringify({
+          code: 200,
+          message: '',
+          data: {
+            id: '\\\\CLOUD09\\cloud\\2852\\E\\9876\\Pièces Jointes\\notes.txt',
+            libelle: 'notes.txt',
+            type: 'file',
+            taille: 12,
+          },
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } },
+      );
+    };
+
+    const parentNode: CloudNode = {
+      id: '\\\\CLOUD09\\cloud\\2852\\E\\9876\\Pièces Jointes',
+      type: 'folder',
+      libelle: 'Pièces Jointes',
+    } as any;
+
+    const created = await ld.cloud.createTextFile('Hello notes', 'notes.txt', parentNode);
+    expect(created.libelle).toBe('notes.txt');
+
+    const updated = await ld.cloud.editTextFile('Updated notes content', created as any);
+    expect(updated.libelle).toBe('notes.txt');
+    expect(lastRequest!.url).toContain('mode=CLOUD');
+  });
 });
 
 describe('Cloud Module D2 validation', () => {

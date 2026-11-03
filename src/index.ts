@@ -50,7 +50,11 @@ export type {
 } from './modules/messages/index';
 export type { TimelineOptions, Correlation, CorrelationType } from './modules/timeline/index';
 export type { GetAttendanceOptions } from './modules/attendance/index';
-export type { GetCloudOptions, CloudMutationOptions, UploadCloudFileOptions } from './modules/cloud/index';
+export type {
+  GetCloudOptions,
+  CloudMutationOptions,
+  UploadCloudFileOptions,
+} from './modules/cloud/index';
 export type { GetDocumentsOptions } from './modules/documents/index';
 export type { QcmOptions, SubmitQcmAnswerParams } from './modules/forms/index';
 export type { SettingsOptions, UpdateSettingsData } from './modules/settings/index';

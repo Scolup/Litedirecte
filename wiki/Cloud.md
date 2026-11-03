@@ -160,6 +160,47 @@ if (folder) {
 
 ---
 
+### `ld.cloud.uploadTextFile` / `ld.cloud.createTextFile`
+
+Creates and uploads a plain-text file to a parent folder in the cloud.
+
+```typescript
+ld.cloud.uploadTextFile(
+  content: string,
+  filename: string,
+  parentNode: CloudNode,
+  options?: UploadCloudFileOptions,
+): Promise<CloudNode>
+```
+
+#### Example
+
+```typescript
+const fileNode = await ld.cloud.createTextFile("Hello, World!", "notes.txt", folder);
+```
+
+---
+
+### `ld.cloud.updateTextFile` / `ld.cloud.editTextFile`
+
+Updates (overwrites) an existing text file in the cloud with new text content.
+
+```typescript
+ld.cloud.updateTextFile(
+  content: string,
+  fileNode: CloudFileNode,
+  options?: UploadCloudFileOptions,
+): Promise<CloudNode>
+```
+
+#### Example
+
+```typescript
+const updatedNode = await ld.cloud.editTextFile("Updated note content!", fileNode);
+```
+
+---
+
 ## 🗂️ Type Definitions
 
 ### `CloudNode`
