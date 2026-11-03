@@ -1181,6 +1181,18 @@ function matchEndpoint(endpoint: string, options: FetchOptions): unknown {
   if (e.includes('/emploidutemps.awp')) return MOCK_TIMETABLE;
 
   if (e.includes('/televersement.awp')) {
+    if (e.includes('mode=CLOUD')) {
+      return {
+        type: 'file',
+        libelle: 'document.pdf',
+        date: '2026-03-26 12:00:00',
+        taille: 1024,
+        id: '\\\\CLOUD09\\cloud\\2852\\E\\9876\\document.pdf',
+        readonly: false,
+        hidden: false,
+        isTrash: false,
+      };
+    }
     return { unc: '\\\\STOCK-TMP\\tmp\\mock\\fichier.pdf', libelle: 'fichier.pdf' };
   }
 

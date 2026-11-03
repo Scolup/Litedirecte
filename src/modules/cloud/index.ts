@@ -1,7 +1,8 @@
 // © 2026 typeof (Scolup) | Licensed under AGPL 3.0
 import { edFetch } from '../../core/fetch';
 import { postOptions, requireCurrentAccount } from '../../core/request';
-import { assertIntegerInRange } from '../../core/validate';
+import { assertIntegerInRange, assertNonEmptyString } from '../../core/validate';
+import { EdValidationError } from '../../core/errors';
 import { readResource } from '../../core/cache';
 import type { EdContext } from '../../core/context';
 import type { CloudNode, CloudEntry } from '../../types';
@@ -16,6 +17,8 @@ export interface GetCloudOptions {
 export interface CloudMutationOptions {
   mockMode?: boolean;
 }
+
+export interface UploadCloudFileOptions extends CloudMutationOptions {}
 
 /**
  * Cloud storage namespace (no module check: EcoleDirecte exposes no verified module code for it).
@@ -95,5 +98,41 @@ export class CloudNamespace {
       endpoint,
       postOptions({ tabNodes: nodes }, { queued: true, mockMode: options.mockMode }),
     );
+  };
+
+  /**
+   * Upload a file to a parent folder in the EcoleDirecte cloud.
+   *
+   * @example
+   * ```ts
+   * const fileNode = await ld.cloud.uploadFile(new File([buf], 'document.pdf'), parentFolder);
+   * ```
+   */
+  uploadFile = async (
+    file: Blob,
+    parentNode: CloudNode,
+    filename?: string,
+    options: UploadCloudFileOptions = {},
+  ): Promise<CloudNode> => {
+    requireCurrentAccount(this.ctx);
+    const name =
+      filename ?? (typeof File !== 'undefined' && file instanceof File ? file.name : undefined);
+    assertNonEmptyString(name, 'filename');
+    if (!(file instanceof Blob)) {
+      throw new EdValidationError('file must be a Blob or File', 'INVALID_ARGUMENT');
+    }
+    const dest = parentNode?.id;
+    assertNonEmptyString(dest, 'parentNode.id');
+
+    const form = new FormData();
+    form.append('file', file, name);
+
+    const endpoint = `/televersement.awp?verbe=post&mode=CLOUD&dest=${encodeURIComponent(dest)}`;
+
+    return edFetch<CloudNode>(this.ctx, endpoint, {
+      body: form,
+      skipQueue: true,
+      mockMode: options.mockMode,
+    });
   };
 }

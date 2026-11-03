@@ -119,6 +119,47 @@ if (oldFile) {
 
 ---
 
+### `ld.cloud.uploadFile`
+
+Uploads a file to a parent folder in the cloud (`POST /televersement.awp?verbe=post&mode=CLOUD&dest=...`, multipart field `file`).
+
+```typescript
+ld.cloud.uploadFile(
+  file: Blob,
+  parentNode: CloudNode,
+  filename?: string,
+  options?: UploadCloudFileOptions,
+): Promise<CloudNode>
+```
+
+#### Parameters
+
+- `file` *(Blob)*: The file or blob to upload.
+- `parentNode` *(CloudNode)*: The destination folder node where the file should be uploaded.
+- `filename` *(string, optional)*: Custom filename. Defaults to `file.name` if `file` is a `File` instance.
+- `options` *(UploadCloudFileOptions, optional)*:
+  - `mockMode` *(boolean)*: Run in mock mode.
+
+#### Example
+
+```typescript
+import { Litedirecte } from "litedirecte";
+
+const ld = new Litedirecte();
+await ld.auth.login("your_username", "your_password");
+
+const tree = await ld.cloud.getCloud();
+const folder = tree.find(node => node.type === "folder" && node.libelle === "Documents");
+
+if (folder) {
+  const file = new File(["Hello world"], "hello.txt");
+  const uploaded = await ld.cloud.uploadFile(file, folder);
+  console.log(`Successfully uploaded: ${uploaded.libelle} (${uploaded.taille} bytes)`);
+}
+```
+
+---
+
 ## 🗂️ Type Definitions
 
 ### `CloudNode`

@@ -151,6 +151,43 @@ describe('Cloud Module', () => {
     expect(lastRequest!.body).toEqual({ tabNodes: nodesToDelete });
     expect(result.success).toBe(true);
   });
+
+  it('uploads a file to a parent folder', async () => {
+    globalThis.fetch = async (input, init) => {
+      const urlStr = input.toString();
+      const method = init?.method || 'GET';
+      lastRequest = { url: urlStr, method, body: init?.body };
+
+      return new Response(
+        JSON.stringify({
+          code: 200,
+          message: '',
+          data: {
+            id: 'node_file',
+            libelle: 'test.pdf',
+            type: 'file',
+          },
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } },
+      );
+    };
+
+    const parentNode: CloudNode = {
+      id: '\\\\CLOUD09\\cloud\\2852\\E\\9876\\Pièces Jointes',
+      type: 'folder',
+      libelle: 'Pièces Jointes',
+    } as any;
+
+    const file = new File(['content'], 'test.pdf', { type: 'application/pdf' });
+    const result = await ld.cloud.uploadFile(file, parentNode);
+
+    expect(lastRequest).toBeDefined();
+    expect(lastRequest!.url).toContain('/televersement.awp');
+    expect(lastRequest!.url).toContain('verbe=post');
+    expect(lastRequest!.url).toContain('mode=CLOUD');
+    expect(result.id).toBe('node_file');
+    expect(result.libelle).toBe('test.pdf');
+  });
 });
 
 describe('Cloud Module D2 validation', () => {
