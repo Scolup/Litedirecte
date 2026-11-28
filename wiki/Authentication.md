@@ -137,6 +137,7 @@ Poll ticks, the login / account-switch prefetch, timetable neighbour prefetches 
 
 - Refresh is **silent first**: it tries the stored access token. Only a *foreground* request may then fall back to `onCredentialsRequired` / `on2faRequired`. Background requests never call them: if the silent refresh fails with an auth error they fail with `EdAuthError`.
 - `onCredentialsRequired` and `on2faRequired` are therefore called only for foreground requests. When the token expires while polling runs, the tick triggers exactly one silent refresh; if it fails with an auth error, the poller reports it once, sets the sync state to `auth-required` and **pauses ticks** — no credentials prompt appears. A foreground read during the pause may perform the interactive refresh (that is when the user is prompted); success lifts the pause and ticks resume. Apps should watch `ld.sync` for `auth-required` instead of waiting for a prompt.
+- A refresh that fails with an auth error (for example API code `526`) also sets the sync state to `auth-required`, whether it came from polling or a foreground request. A later successful refresh or login clears it.
 - A successful token refresh is **not** a session change: it never purges the cache or changes the session generation.
 
 ---

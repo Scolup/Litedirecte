@@ -96,6 +96,7 @@ export const ED_CODE_MESSAGES: Record<string, string> = {
   '521': 'Session expired: Re-login required',
   '522': 'Invalid headers or signature',
   '525': 'Session expired: Token is missing or invalid',
+  '526': 'Session expired: Please sign in again',
 };
 
 export function getFriendlyErrorMessage(code: string, defaultMessage: string): string {

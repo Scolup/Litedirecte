@@ -1,7 +1,7 @@
 // © 2026 typeof (Scolup) | Licensed under AGPL 3.0
 import { describe, it, expect, beforeEach, afterEach, mock } from 'bun:test';
 import { Litedirecte } from '../src/index';
-import { createTestClient } from './setup';
+import { createTestClient, seedSession } from './setup';
 import { EdAuthError } from '../src/core/errors';
 
 function encodeBase64(str: string): string {
@@ -547,6 +547,34 @@ describe('Authentication Flow', () => {
       const { getGrades } = { getGrades: ld2.grades.getGrades };
       await expect(getGrades()).rejects.toBeInstanceOf(EdNetworkError);
       expect(onCredentialsRequired).not.toHaveBeenCalled();
+    } finally {
+      ld2.destroy();
+    }
+  });
+
+  it('A7: a failed token refresh sets the sync state to auth-required', async () => {
+    const { ld: ld2, storage } = createTestClient();
+    try {
+      await seedSession(storage, ld2);
+      await storage.set('ed_access_token_9876', 'saved_access_token');
+      await storage.set('ed_uuid_9876', 'saved_uuid');
+
+      mockResponses.set('/login.awp?gtk=1', () => ({
+        status: 200,
+        headers: { 'set-cookie': 'GTK=g; Path=/' },
+        body: { code: 200, message: '', data: {} },
+      }));
+      mockResponses.set('/login.awp?v=', () => ({
+        status: 200,
+        body: {
+          code: 526,
+          message: 'Votre session est invalide ou expirée, identifiez-vous à nouveau',
+          data: {},
+        },
+      }));
+
+      await expect(ld2.auth.refreshToken()).rejects.toMatchObject({ code: '526' });
+      expect(ld2.sync.getState().state).toBe('auth-required');
     } finally {
       ld2.destroy();
     }

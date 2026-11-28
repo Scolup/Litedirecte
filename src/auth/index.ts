@@ -623,6 +623,12 @@ export async function refreshToken(
     } catch (error) {
       if (error instanceof EdNetworkError) throw error;
       refreshError = error;
+      if (error instanceof EdAuthError) {
+        try {
+          const { setSyncAuthRequired } = await import('../core/sync');
+          setSyncAuthRequired(ctx, error);
+        } catch {}
+      }
       try {
         await config.onError?.(error);
       } catch {}

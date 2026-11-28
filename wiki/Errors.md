@@ -150,3 +150,4 @@ EcoleDirecte API relies on numeric response codes. The SDK automatically maps th
 | `521` | Re-login Required | Session expired: Re-login required |
 | `522` | Bad Signature | Invalid headers or signature |
 | `525` | Missing/Invalid Token | Session expired: Token is missing or invalid |
+| `526` | Renewal expired | Session expired: Please sign in again |
