@@ -39,6 +39,7 @@ Tests live in `tests/` and use Bun's built-in test runner. If you're adding a ne
 ## 📏 Rules
 
 * At every production commit (this means before a PR is merged or in a commit directly pushed to main), **run `bun precommit`**. This will run checks and format with oxfmt.
+* Keep TypeScript on 6.x: tsup's declaration build needs the legacy compiler API that TypeScript 7 no longer ships. Revisit once tsup supports TS 7 declaration builds.
 * When making a commit, follow [conventional commits](https://www.conventionalcommits.org/en/v1.0.0/). When making a new branch, follow [conventional branch](https://conventionalbranch.org).
 * If you're working on a big or breaking change, discuss it in an issue with the admins before opening a PR, and link that issue in your PR.
 * To work on Litedirecte, _fork the project_ and target your PR to either `main` or another official branch.
