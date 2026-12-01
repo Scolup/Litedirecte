@@ -14,8 +14,8 @@ export async function checkTokenHealth(ctx: EdContext): Promise<boolean> {
   if (!token) return false;
 
   try {
-    const url = buildApiUrl(ctx, TOKEN_CHECK_ENDPOINT);
-    const headers = buildHeaders(ctx);
+    const url = buildApiUrl(ctx, TOKEN_CHECK_ENDPOINT, 'api');
+    const headers = buildHeaders(ctx, { apiHost: 'api' });
     const response = await sendRequest({
       url: url.toString(),
       method: 'POST',

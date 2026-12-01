@@ -10,6 +10,10 @@ import {
 import { isFormData } from './env';
 
 export const BASE_API_URL = 'https://api.ecoledirecte.com/v3';
+export const BASE_API_URL_APIP = 'https://apip.ecoledirecte.com/v3';
+
+/** `by-type` follows the docs: `apip` for teacher (`P`) and staff (`A`), `api` otherwise. */
+export type ApiHost = 'api' | 'apip' | 'by-type';
 
 export const ED_VERSION = '8.1.0';
 
@@ -18,15 +22,26 @@ export const DEFAULT_MAX_RETRIES = 3;
 export const DEFAULT_RETRY_DELAY_MS = 500;
 export const DEFAULT_CONCURRENCY = 3;
 
-export const SESSION_EXPIRED_CODES: readonly number[] = [520, 521, 525];
+/** Dead-token codes from the docs: renew, then replay the request once. */
+export const SESSION_EXPIRED_CODES: readonly number[] = [401, 520, 525];
 
 export const DOWNLOAD_ENDPOINTS = ['telechargement.awp', 'televersement.awp'] as const;
 
 export type QueryParams = Record<string, string | number>;
 
-export function buildApiUrl(ctx: EdContext, endpoint: string): URL {
+export function resolveApiHost(ctx: EdContext, host: ApiHost = 'by-type'): 'api' | 'apip' {
+  if (host !== 'by-type') return host;
+  const type = ctx.account?.typeCompte;
+  return type === 'P' || type === 'A' ? 'apip' : 'api';
+}
+
+export function getApiBaseUrl(ctx: EdContext, host: ApiHost = 'by-type'): string {
+  return resolveApiHost(ctx, host) === 'apip' ? BASE_API_URL_APIP : BASE_API_URL;
+}
+
+export function buildApiUrl(ctx: EdContext, endpoint: string, host: ApiHost = 'by-type'): URL {
   const config = getConfig(ctx);
-  const baseUrl = config.proxyUrl || BASE_API_URL;
+  const baseUrl = config.proxyUrl || getApiBaseUrl(ctx, host);
   const fullUrl = endpoint.startsWith('http') ? endpoint : `${baseUrl}${endpoint}`;
 
   const url = new URL(fullUrl);
@@ -48,6 +63,13 @@ export function isDownloadEndpoint(endpoint: string): boolean {
   return DOWNLOAD_ENDPOINTS.some((downloadEndpoint) => endpoint.includes(downloadEndpoint));
 }
 
+/** `X-Code` overrides the HTTP status on responses that carry it. */
+export function parseXCode(value: string | null): number | undefined {
+  if (!value) return undefined;
+  const code = Number(value.trim());
+  return Number.isInteger(code) && code > 0 ? code : undefined;
+}
+
 export type HttpMethod = 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH';
 
 export interface RequestHeaderOptions {
@@ -55,6 +77,7 @@ export interface RequestHeaderOptions {
   useGtk?: string;
   twofaToken?: string;
   xToken?: string;
+  apiHost?: ApiHost;
 }
 
 export interface SendRequestOptions {
@@ -78,7 +101,7 @@ export function buildHeaders(
 
   if (config.proxyUrl) {
     headers['X-Procsy-User-Agent'] = config.userAgent || '';
-    headers['X-Procsy-Base-URL'] = BASE_API_URL.replace(/^https?:\/\//, '');
+    headers['X-Procsy-Base-URL'] = getApiBaseUrl(ctx, options.apiHost).replace(/^https?:\/\//, '');
   } else {
     headers['User-Agent'] = config.userAgent || '';
   }

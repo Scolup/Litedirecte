@@ -1,5 +1,6 @@
 // © 2026 typeof (Scolup) | Licensed under AGPL 3.0
 import { edFetch } from './fetch';
+import type { QueryParams } from './http';
 import { getConfig, type EdContext } from './context';
 import { requireCurrentAccount } from './request';
 import { EdValidationError } from './errors';
@@ -8,6 +9,12 @@ export type DownloadFormat = 'buffer' | 'blob' | 'stream';
 
 export interface DownloadOptions {
   as?: DownloadFormat;
+  /**
+   * Download parameters. `fichierId` (or legacy `id`/`fileId`) and
+   * `leTypeDeFichier` (or legacy `type`) are sent as query parameters;
+   * `forceDownload` is sent in the body. Anything else is forwarded as a
+   * query parameter.
+   */
   params?: Record<string, unknown>;
   mockMode?: boolean;
 }
@@ -57,11 +64,33 @@ export async function download(
   options: DownloadOptions = {},
 ): Promise<ArrayBuffer | Blob | ReadableStream> {
   const token = ctx.token;
+  const params = { ...options.params };
+  const fichierId = params.fichierId ?? params.id ?? params.fileId;
+  const leTypeDeFichier = params.leTypeDeFichier ?? params.type;
+  const forceDownload = params.forceDownload ?? 0;
+  delete params.fichierId;
+  delete params.id;
+  delete params.fileId;
+  delete params.leTypeDeFichier;
+  delete params.type;
+  delete params.forceDownload;
+
+  const query: QueryParams = {};
+  if (fichierId !== undefined && fichierId !== null) {
+    query.fichierId = String(fichierId);
+  }
+  if (leTypeDeFichier !== undefined && leTypeDeFichier !== null) {
+    query.leTypeDeFichier = String(leTypeDeFichier);
+  }
+  for (const [key, value] of Object.entries(params)) {
+    if (value !== undefined && value !== null) query[key] = String(value);
+  }
 
   const response = await edFetch<Response>(ctx, '/telechargement.awp?verbe=get', {
     method: 'POST',
+    params: query,
     body: {
-      ...options.params,
+      forceDownload,
       token,
     },
     skipAuth: true,

@@ -34,7 +34,7 @@ describe('Token Health Module', () => {
     const result = await ld.auth.checkTokenHealth();
 
     expect(requests.length).toBe(1);
-    expect(requests[0]).toContain('/rdt/sondages.awp');
+    expect(requests[0]).toContain('https://api.ecoledirecte.com/v3/rdt/sondages.awp');
     expect(result).toBe(true);
   });
 

@@ -658,7 +658,7 @@ describe('Cache layer, getAll, polling and sync', () => {
         }
         if (url.includes('/notes.awp')) {
           notesCalls++;
-          if (notesCalls === 1) return json({ code: 521, message: 'expired', data: {} });
+          if (notesCalls === 1) return json({ code: 520, message: 'expired', data: {} });
           return json({ code: 200, message: '', data: NOTES });
         }
         return universalMock()(input, init);
@@ -706,7 +706,7 @@ describe('Cache layer, getAll, polling and sync', () => {
           return json({ code: 505, message: 'bad', data: {} });
         }
         // Every resource sees the same expired session.
-        return json({ code: 521, message: 'expired', data: {} });
+        return json({ code: 520, message: 'expired', data: {} });
       };
       await expect(ld.getAll()).rejects.toBeInstanceOf(EdAuthError);
       expect(loginCalls).toBe(1);
@@ -750,7 +750,7 @@ describe('Cache layer, getAll, polling and sync', () => {
       globalThis.fetch = async (input, init) => {
         const url = input.toString();
         if (url.includes('/login.awp')) throw new Error('down');
-        if (url.includes('/notes.awp')) return json({ code: 521, message: 'expired', data: {} });
+        if (url.includes('/notes.awp')) return json({ code: 520, message: 'expired', data: {} });
         return universalMock()(input, init);
       };
       await expect(ld.grades.getGrades({ force: true })).rejects.toThrow();

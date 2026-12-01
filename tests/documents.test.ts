@@ -63,7 +63,7 @@ describe('Documents Module', () => {
     const result = await ld.documents.getDocuments();
 
     expect(lastRequest).toBeDefined();
-    expect(lastRequest!.url).toContain('/elevesDocuments.awp');
+    expect(lastRequest!.url).toContain('https://api.ecoledirecte.com/v3/elevesDocuments.awp');
     expect(lastRequest!.method).toBe('POST');
 
     expect(result.factures).toBeDefined();
@@ -75,5 +75,57 @@ describe('Documents Module', () => {
     expect(result.administratifs![0].id).toBe(202);
     expect(result.administratifs![0].libelle).toBe('Rules.pdf');
     expect(result.administratifs![0].signatureDemandee).toBe('1');
+  });
+
+  it('uses the family endpoint and archive query for family accounts', async () => {
+    ld.ctx.account = testAccount({ typeCompte: '1' });
+    globalThis.fetch = async (input) => {
+      lastRequest = { url: input.toString(), method: 'POST', body: undefined };
+      return new Response(JSON.stringify({ code: 200, message: '', data: {} }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    };
+
+    await ld.documents.getDocuments({ archive: '2024-2025' });
+
+    expect(lastRequest!.url).toContain(
+      'https://api.ecoledirecte.com/v3/familledocuments.awp?verbe=get&archive=2024-2025',
+    );
+  });
+
+  it('uses the adult endpoint on apip for teachers', async () => {
+    ld.ctx.account = testAccount({ typeCompte: 'P' });
+    globalThis.fetch = async (input) => {
+      lastRequest = { url: input.toString(), method: 'POST', body: undefined };
+      return new Response(JSON.stringify({ code: 200, message: '', data: {} }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    };
+
+    await ld.documents.getDocuments();
+
+    expect(lastRequest!.url).toContain(
+      'https://apip.ecoledirecte.com/v3/adultesDocuments.awp?listesPieces=1&verbe=get',
+    );
+  });
+
+  it('downloads a document with fichierId/leTypeDeFichier query and forceDownload body', async () => {
+    globalThis.fetch = async (input, init) => {
+      lastRequest = {
+        url: input.toString(),
+        method: init?.method || 'GET',
+        body: init?.body?.toString() ?? '',
+      };
+      return new Response('file', { status: 200 });
+    };
+
+    const response = await ld.documents.downloadDocument(321, { type: 'Note' });
+
+    expect(await response.text()).toBe('file');
+    expect(lastRequest!.url).toContain('fichierId=321');
+    expect(lastRequest!.url).toContain('leTypeDeFichier=Note');
+    expect(lastRequest!.body).toBe('forceDownload=0');
   });
 });

@@ -7,7 +7,8 @@ export interface EdResponse<T> {
   data: T;
 }
 
-export type AccountType = 'E' | 'P' | 'A' | 'F';
+/** Account types from the docs: family is `1`/`2` (older `F`), plus tutor `T` and workspace `W`. */
+export type AccountType = 'E' | 'P' | 'A' | 'F' | '1' | '2' | 'T' | 'W';
 
 export interface Account {
   idLogin: number;

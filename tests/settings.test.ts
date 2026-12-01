@@ -125,7 +125,7 @@ describe('Settings Module', () => {
     expect(requests.length).toBe(1);
     expect(requests[0].url).toContain('/parametreIndividuel.awp');
     expect(requests[0].body).toEqual({
-      path: 'Préférences/Elèves/accessibiliteVisuelle/9876',
+      path: 'Préférences/Elèves/accessibiliteVisuelle/id_9876',
       value: '1',
     });
     expect(result.success).toBe(true);

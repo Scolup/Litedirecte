@@ -63,7 +63,7 @@ describe('Timeline Module', () => {
     const result = await ld.timeline.getTimeline();
 
     expect(requests.length).toBe(1);
-    expect(requests[0].url).toContain('/eleves/9876/timeline.awp');
+    expect(requests[0].url).toContain('https://api.ecoledirecte.com/v3/eleves/9876/timeline.awp');
     expect(result.length).toBe(1);
     expect(result[0].id).toBe(111);
     expect(result[0].typeElement).toBe('MESSAGE');
@@ -71,6 +71,7 @@ describe('Timeline Module', () => {
   });
 
   it('fetches common timeline and decodes sticky notes', async () => {
+    ld.ctx.account = testAccount({ typeCompte: 'P' });
     globalThis.fetch = async (input, init) => {
       const urlStr = input.toString();
       const method = init?.method || 'GET';
@@ -105,7 +106,9 @@ describe('Timeline Module', () => {
     const result: any = await ld.timeline.getCommonTimeline();
 
     expect(requests.length).toBe(1);
-    expect(requests[0].url).toContain('/E/9876/timelineAccueilCommun.awp');
+    expect(requests[0].url).toContain(
+      'https://apip.ecoledirecte.com/v3/P/9876/timelineAccueilCommun.awp',
+    );
     expect(result.postits).toBeDefined();
     expect(result.postits[0].id).toBe(222);
     expect(result.postits[0].contenu).toBe('Important reminder!');

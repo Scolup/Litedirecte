@@ -160,7 +160,7 @@ describe('Audit fixes (core)', () => {
         notesCalls++;
         // Concurrent identical reads share one network request: the first
         // attempt expires, the single refresh fixes it, the retry succeeds.
-        if (notesCalls === 1) return json({ code: 521, message: 'expired', data: {} });
+        if (notesCalls === 1) return json({ code: 520, message: 'expired', data: {} });
         return json({ code: 200, message: '', data: { notes: [] } });
       }
       return json({ code: 404, message: 'x', data: {} });

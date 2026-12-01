@@ -11,6 +11,7 @@ import {
   buildHeaders,
   sendRequest,
   parseJsonResponse,
+  type ApiHost,
 } from '../core/http';
 import {
   EdAuthError,
@@ -307,15 +308,16 @@ async function sendAuthRequest(
   gtk: string,
   twofaToken?: string,
   xToken?: string,
+  host: ApiHost = 'api',
 ): Promise<{ data: any; twofaToken: string; xToken: string }> {
   const headers: Record<string, string> = {
-    ...buildHeaders(ctx, { skipAuth: true, useGtk: gtk }),
+    ...buildHeaders(ctx, { skipAuth: true, useGtk: gtk, apiHost: host }),
   };
   if (twofaToken) headers['2FA-Token'] = twofaToken;
   if (xToken) headers['X-Token'] = xToken;
 
   const response = await sendRequest({
-    url: buildApiUrl(ctx, endpoint).toString(),
+    url: buildApiUrl(ctx, endpoint, host).toString(),
     method: 'POST',
     headers,
     body: buildRequestBody(endpoint, body),
@@ -333,9 +335,9 @@ async function sendAuthRequest(
 
 async function fetchGtkToken(ctx: EdContext): Promise<string> {
   const response = await sendRequest({
-    url: buildApiUrl(ctx, '/login.awp?gtk=1').toString(),
+    url: buildApiUrl(ctx, '/login.awp?gtk=1', 'api').toString(),
     method: 'GET',
-    headers: buildHeaders(ctx, { skipAuth: true }),
+    headers: buildHeaders(ctx, { skipAuth: true, apiHost: 'api' }),
     timeoutMs: getConfig(ctx).timeout,
   });
   recordRateHit(ctx);
@@ -603,6 +605,7 @@ export async function refreshToken(
         gtk,
         ctx.twofaToken,
         ctx.token,
+        'by-type',
       );
 
       if (data.code !== 200) {

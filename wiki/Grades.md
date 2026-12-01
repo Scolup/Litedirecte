@@ -42,20 +42,18 @@ gradesBySubject.forEach((grades, subjectName) => {
 
 ### `ld.grades.getGrades`
 
-Fetches grades and statistics for either the current school period or a specific year.
+Fetches grades and statistics for the current school year or an archived one.
 
 ```typescript
 ld.grades.getGrades(options?: {
-  periodId?: string;
+  year?: string;
 }): Promise<any>
 ```
 
 #### Parameters
 
 - `options` *(optional)*:
-  - `periodId` *(string)*: Focuses the query on a specific school term or period (e.g. `"A001"`). If not specified, returns grades across all available periods for the current year.
-
-> **Note:** despite its name, `periodId` is sent to the API as the `anneeScolaire` request field (which reads as a *school year*, not a period). The SDK does not reinterpret it: the value is forwarded verbatim. If the real API expects a year here rather than a period id, pass a year string — this ambiguity is known and kept as-is until the API contract is clarified.
+  - `year` *(string)*: School year to read (`"2024-2025"`). Omit it for the current year. The whole year is returned in one response; filter the `periodes` array client-side for a single term.
 
 #### Returns
 

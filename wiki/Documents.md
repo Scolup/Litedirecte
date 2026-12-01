@@ -26,13 +26,13 @@ const latestReportCard = result.notes?.[0];
 if (latestReportCard) {
   console.log(`Downloading report card: ${latestReportCard.libelle}...`);
 
-  // To download documents, send a post request to the download endpoint using the document ID and type
+  // Download uses fichierId/leTypeDeFichier query params and forceDownload in the body
   const fileData = await ld.downloads.download({
     as: "buffer",
     params: {
+      fichierId: latestReportCard.id,
+      leTypeDeFichier: latestReportCard.type,
       forceDownload: 0,
-      id: latestReportCard.id,
-      type: latestReportCard.type,
     },
   });
 
@@ -50,11 +50,14 @@ if (latestReportCard) {
 
 ### `ld.documents.getDocuments`
 
-Fetches categorized folders of files made available to the student.
+Fetches categorized folders of files made available to the current account.
 
 ```typescript
-ld.documents.getDocuments(): Promise<any>
+ld.documents.getDocuments(options?: { archive?: string; force?: boolean; mockMode?: boolean }): Promise<any>
 ```
+
+- `archive` *(string, optional)*: past school year (`"2024-2025"`); omit for the current year.
+- Uses the account-aware endpoint: `familledocuments` (family), `elevesDocuments` (student), `adultesDocuments` (teacher/staff/tutor).
 
 #### Returns
 

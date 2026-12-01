@@ -60,7 +60,7 @@ export class TimetableNamespace {
     const start = dayjs(options.startDate || new Date()).format('YYYY-MM-DD');
     const end = dayjs(options.endDate || options.startDate || new Date()).format('YYYY-MM-DD');
 
-    const endpoint = `/E/${account.id}/emploidutemps.awp?verbe=get`;
+    const endpoint = `/${account.typeCompte}/${account.id}/emploidutemps.awp?verbe=get`;
     const value = await readResource<any>(this.ctx, 'timetable', endpoint, {
       accountId: account.id,
       suffix: `${start}.${end}`,
@@ -69,7 +69,7 @@ export class TimetableNamespace {
       force: options.force,
     });
     if (isMondaySundayWeek(start, end) && !options.force) {
-      void prefetchNeighbours(this.ctx, account.id, start, end);
+      void prefetchNeighbours(this.ctx, account.id, account.typeCompte, start, end);
     }
     return value;
   };
@@ -86,7 +86,7 @@ export class TimetableNamespace {
   getTimetableIcalUrl = async (options: TimetableIcalUrlOptions = {}): Promise<string> => {
     const account = requireCurrentAccount(this.ctx);
     requireModule(this.ctx, 'timetable', options.mockMode);
-    const endpoint = `/ical/E/${account.id}/url.awp?verbe=get`;
+    const endpoint = `/ical/${account.typeCompte}/${account.id}/url.awp?verbe=get`;
 
     const result = await edFetch<{ url: string }>(
       this.ctx,
@@ -104,6 +104,7 @@ export class TimetableNamespace {
 async function prefetchNeighbours(
   ctx: EdContext,
   accountId: number,
+  typeCompte: string,
   start: string,
   end: string,
 ): Promise<void> {
@@ -126,7 +127,7 @@ async function prefetchNeighbours(
       if (ctx.sessionGen !== gen || ctx.destroyed || !isOnline(ctx)) return null;
       const env = await edFetch<{ data: unknown }>(
         ctx,
-        `/E/${accountId}/emploidutemps.awp?verbe=get`,
+        `/${typeCompte}/${accountId}/emploidutemps.awp?verbe=get`,
         postOptions(
           { dateDebut: ns, dateFin: ne, avecTrous: false },
           { returnEnvelope: true, background: true },

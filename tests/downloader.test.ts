@@ -44,12 +44,14 @@ describe('Downloader Module', () => {
     };
 
     const result = await ld.downloads.download({
-      params: { fileId: 123 },
+      params: { fichierId: 123, leTypeDeFichier: 'Doc' },
     });
 
     expect(lastRequest).toBeDefined();
     expect(lastRequest!.url).toContain('telechargement.awp?verbe=get');
-    expect(lastRequest!.body).toEqual('fileId=123&token=test_token');
+    expect(lastRequest!.url).toContain('fichierId=123');
+    expect(lastRequest!.url).toContain('leTypeDeFichier=Doc');
+    expect(lastRequest!.body).toEqual('forceDownload=0&token=test_token');
     expect(result).toBeInstanceOf(ArrayBuffer);
     expect(new Uint8Array(result as ArrayBuffer)).toEqual(new Uint8Array(rawBuffer));
   });
@@ -128,6 +130,24 @@ describe('Downloader Module', () => {
     expect(lastRequest!.url).toBe('https://doc1.ecoledirecte.com/PhotoEleves/photo.jpg');
     expect(lastRequest!.method).toBe('GET');
     expect(result).toBeInstanceOf(ArrayBuffer);
+  });
+
+  it('maps legacy id/type and sends forceDownload in the body', async () => {
+    globalThis.fetch = async (input, init) => {
+      const bodyStr = init?.body?.toString() ?? '';
+      lastRequest = {
+        url: input.toString(),
+        method: init?.method || 'GET',
+        body: bodyStr,
+      };
+      return new Response('ok', { status: 200 });
+    };
+
+    await ld.downloads.download({ params: { id: 42, type: 'Note', forceDownload: 1 } });
+
+    expect(lastRequest!.url).toContain('fichierId=42');
+    expect(lastRequest!.url).toContain('leTypeDeFichier=Note');
+    expect(lastRequest!.body).toBe('forceDownload=1&token=test_token');
   });
 
   it('returns null if active account has no photo', async () => {

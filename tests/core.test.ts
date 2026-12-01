@@ -295,7 +295,18 @@ describe('Core Fetch Mechanism & Error Handling', () => {
     expect(queue[0].options.body).toEqual({ homeworkId: 123, isDone: true });
   });
 
-  it('handles automatic session refresh (re-login) on session expiry code 521', async () => {
+  it('uses the X-Code header as the response status', async () => {
+    await seed();
+    responseQueue.push(() => ({
+      status: 200,
+      headers: { 'X-Code': '403' },
+      body: { code: 200, message: 'forbidden', data: { notes: [] } },
+    }));
+
+    await expect(ld.grades.getGrades()).rejects.toMatchObject({ code: '403' });
+  });
+
+  it('handles automatic session refresh (re-login) on session expiry code 520', async () => {
     const storageMock = {
       store: new Map<string, string>(),
       get(key: string) {
@@ -324,7 +335,7 @@ describe('Core Fetch Mechanism & Error Handling', () => {
 
       responseQueue.push(() => ({
         status: 200,
-        body: { code: 521, message: 'Session expirée', data: {} },
+        body: { code: 520, message: 'Session expirée', data: {} },
       }));
 
       mockResponses.set('/login.awp?gtk=1', () => ({

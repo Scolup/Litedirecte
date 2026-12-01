@@ -8,6 +8,8 @@ import type { EdContext } from '../../core/context';
 import type { CloudNode, CloudEntry, CloudFileNode } from '../../types';
 
 export interface GetCloudOptions {
+  /** Open a subfolder; omit for the root. */
+  folderId?: string;
   depth?: number;
   mockMode?: boolean;
   /** Skip the cache, fetch from the network, and write the result through. */
@@ -19,6 +21,11 @@ export interface CloudMutationOptions {
 }
 
 export interface UploadCloudFileOptions extends CloudMutationOptions {}
+
+/** Cloud paths use the account letter; staff (`A`) uses `P` (docs: family/student cloud). */
+function cloudType(typeCompte: string | undefined): string {
+  return typeCompte === 'A' ? 'P' : (typeCompte ?? 'E');
+}
 
 /**
  * Cloud storage namespace (no module check: EcoleDirecte exposes no verified module code for it).
@@ -41,13 +48,14 @@ export class CloudNamespace {
    */
   getCloud = async (options: GetCloudOptions = {}): Promise<CloudEntry[]> => {
     const account = requireCurrentAccount(this.ctx);
-    const endpoint = `/cloud/E/${account.id}.awp?verbe=get`;
+    const folder = options.folderId ? `&idFolder=${encodeURIComponent(options.folderId)}` : '';
+    const endpoint = `/cloud/${cloudType(account.typeCompte)}/${account.id}.awp?verbe=get${folder}`;
     const { depth, mockMode, force } = options;
     if (depth !== undefined) assertIntegerInRange(depth, 'depth', 1, 10);
     const normalized = depth || 3;
     return readResource<CloudEntry[]>(this.ctx, 'cloud', endpoint, {
       accountId: account.id,
-      suffix: `depth=${normalized}`,
+      suffix: `folder=${options.folderId ?? ''}.depth=${normalized}`,
       body: { profondeur: normalized },
       mockMode,
       force,
@@ -68,7 +76,7 @@ export class CloudNamespace {
     options: CloudMutationOptions = {},
   ): Promise<CloudNode> => {
     const account = requireCurrentAccount(this.ctx);
-    const endpoint = `/cloud/E/${account.id}.awp?verbe=post`;
+    const endpoint = `/cloud/${cloudType(account.typeCompte)}/${account.id}.awp?verbe=post`;
     return edFetch<CloudNode>(
       this.ctx,
       endpoint,
@@ -92,7 +100,7 @@ export class CloudNamespace {
     options: CloudMutationOptions = {},
   ): Promise<{ success: boolean }> => {
     const account = requireCurrentAccount(this.ctx);
-    const endpoint = `/cloud/E/${account.id}/visibility.awp?verbe=delete`;
+    const endpoint = `/cloud/${cloudType(account.typeCompte)}/${account.id}/visibility.awp?verbe=delete`;
     return edFetch<{ success: boolean }>(
       this.ctx,
       endpoint,

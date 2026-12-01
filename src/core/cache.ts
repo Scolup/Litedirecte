@@ -110,9 +110,9 @@ export function isMaintained(ctx: EdContext, key: string, nowMs: number): boolea
     case 'messages':
       return suffix === 'list.year=.folder=.page=0';
     case 'cloud':
-      return suffix === 'depth=3';
+      return suffix === 'depth=3' || suffix === 'folder=.depth=3';
     case 'grades':
-      return suffix === 'period=';
+      return suffix === 'year=' || suffix === 'period=';
     case 'homework':
       return suffix === 'index';
     case 'timeline':
@@ -120,8 +120,9 @@ export function isMaintained(ctx: EdContext, key: string, nowMs: number): boolea
     case 'attendance':
     case 'settings':
     case 'qcms':
-    case 'documents':
       return suffix === 'list';
+    case 'documents':
+      return suffix === 'list' || suffix === 'list.archive=';
     default:
       return false;
   }
@@ -337,6 +338,7 @@ export interface ReadResourceOptions {
   /** Cache-key tail identifying the exact query (dates, page, period, …). */
   suffix: string;
   body?: unknown;
+  host?: import('./http').ApiHost;
   mockMode?: boolean;
   force?: boolean;
 }
@@ -359,6 +361,7 @@ export async function readResource<T = unknown>(
     return (await edFetch<T>(ctx, endpoint, {
       method: 'POST',
       body: opts.body ?? {},
+      host: opts.host,
       mockMode: true,
     })) as T;
   }
@@ -371,6 +374,7 @@ export async function readResource<T = unknown>(
       const envelope = await edFetch<{ data: unknown }>(ctx, endpoint, {
         method: 'POST',
         body: opts.body ?? {},
+        host: opts.host,
         returnEnvelope: true,
       });
       return envelope.data;

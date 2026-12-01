@@ -4,6 +4,17 @@ import { postOptions, requireCurrentAccount } from '../../core/request';
 import { readResource } from '../../core/cache';
 import type { EdContext } from '../../core/context';
 
+/** `{segment}` of the `Préférences/{segment}/{name}/id_{id}` path (docs: settings). */
+const PREFERENCE_SEGMENTS: Record<string, string> = {
+  '1': 'Familles_1',
+  '2': 'Familles_2',
+  F: 'Familles_1',
+  E: 'Elèves',
+  A: 'Personnels',
+  P: 'Professeurs',
+  T: 'entreprise',
+};
+
 export interface SettingsOptions {
   mockMode?: boolean;
   /** Skip the cache, fetch from the network, and write the result through. */
@@ -86,13 +97,14 @@ export class SettingsNamespace {
     options: SettingsOptions = {},
   ): Promise<{ success: boolean }> => {
     const account = requireCurrentAccount(this.ctx);
+    const segment = PREFERENCE_SEGMENTS[account.typeCompte] ?? 'Elèves';
 
     return edFetch<{ success: boolean }>(
       this.ctx,
       `/parametreIndividuel.awp?verbe=put`,
       postOptions(
         {
-          path: `Préférences/Elèves/accessibiliteVisuelle/${account.id}`,
+          path: `Préférences/${segment}/accessibiliteVisuelle/id_${account.id}`,
           value: enabled ? '1' : '0',
         },
         { mockMode: options.mockMode },

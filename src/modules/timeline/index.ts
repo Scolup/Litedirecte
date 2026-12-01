@@ -33,6 +33,7 @@ export class TimelineNamespace {
     return readResource<any>(this.ctx, 'timeline', `/eleves/${account.id}/timeline.awp?verbe=get`, {
       accountId: account.id,
       suffix: 'list',
+      host: 'api',
       mockMode: options.mockMode,
       force: options.force,
     });
@@ -51,10 +52,11 @@ export class TimelineNamespace {
     return readResource<any>(
       this.ctx,
       'commonTimeline',
-      `/E/${account.id}/timelineAccueilCommun.awp?verbe=get`,
+      `/${account.typeCompte}/${account.id}/timelineAccueilCommun.awp?verbe=get`,
       {
         accountId: account.id,
         suffix: 'list',
+        host: 'apip',
         mockMode: options.mockMode,
         force: options.force,
       },

@@ -16,6 +16,22 @@ export function sessionEndedError(): EdAuthError {
   return new EdAuthError('Session ended while the request was in flight', 'SESSION_ENDED');
 }
 
+const ACCOUNT_SEGMENTS: Record<string, string> = {
+  E: 'eleves',
+  '1': 'familles',
+  '2': 'familles',
+  F: 'familles',
+  P: 'enseignants',
+  A: 'personnels',
+  T: 'tuteurs',
+  W: 'W',
+};
+
+/** `{typeSegment}` of an account type, as documented in the path-segments reference. */
+export function accountSegment(typeCompte: string | undefined): string {
+  return (typeCompte && ACCOUNT_SEGMENTS[typeCompte]) || 'eleves';
+}
+
 export function requireCurrentAccount(ctx: EdContext): Account {
   const account = ctx.account;
 

@@ -46,6 +46,7 @@ ld.cloud.getCloud(options?: GetCloudOptions): Promise<CloudEntry[]>
 
 - `options` *(optional)*:
   - `depth` *(number)*: How many folders deep the SDK should scan and build children arrays for. Defaults to `3`. Must be an integer between 1 and 10, otherwise an `EdValidationError` is thrown and nothing is requested.
+  - `folderId` *(string, optional)*: Open a specific subfolder instead of the root.
 
 ---
 

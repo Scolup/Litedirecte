@@ -649,7 +649,7 @@ describe('Instance API', () => {
             notesCalls++;
             if (notesCalls === 4) {
               times.expired = clock.now();
-              return json({ code: 521, message: 'expired', data: {} });
+              return json({ code: 520, message: 'expired', data: {} });
             }
             times.notesRetry = clock.now();
             return json({ code: 200, message: '', data: { notes: [] } });

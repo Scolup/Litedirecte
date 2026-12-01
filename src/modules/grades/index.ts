@@ -7,6 +7,9 @@ import type { Correlation } from '../timeline/correlator';
 import { correlateGrades } from '../timeline/correlator';
 
 export interface GetGradesOptions {
+  /** School year (`2024-2025`); omit for the current year. */
+  year?: string;
+  /** @deprecated Use `year`. Kept for compatibility; sent as `anneeScolaire`. */
   periodId?: string;
   mockMode?: boolean;
   /** Skip the cache, fetch from the network, and write the result through. */
@@ -38,10 +41,11 @@ export class GradesNamespace {
     const account = requireCurrentAccount(this.ctx);
     requireModule(this.ctx, 'grades', options.mockMode);
     const endpoint = `/eleves/${account.id}/notes.awp?verbe=get`;
-    const body = { anneeScolaire: options.periodId || '' };
+    const year = options.year ?? options.periodId ?? '';
+    const body = { anneeScolaire: year };
     return readResource<any>(this.ctx, 'grades', endpoint, {
       accountId: account.id,
-      suffix: `period=${options.periodId || ''}`,
+      suffix: `year=${year}`,
       body,
       mockMode: options.mockMode,
       force: options.force,

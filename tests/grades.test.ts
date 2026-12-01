@@ -20,7 +20,7 @@ describe('Grades Module', () => {
     ld.destroy();
   });
 
-  it('fetches grades and transforms correctly with no periodId', async () => {
+  it('fetches grades and transforms correctly with no year', async () => {
     globalThis.fetch = async (input, init) => {
       const urlStr = input.toString();
       const method = init?.method || 'GET';
@@ -88,7 +88,7 @@ describe('Grades Module', () => {
     expect(result.periodes![0].idPeriode).toBe('A01');
   });
 
-  it('fetches grades and sends the correct periodId', async () => {
+  it('fetches grades and sends the correct year', async () => {
     globalThis.fetch = async (input, init) => {
       const urlStr = input.toString();
       const method = init?.method || 'GET';
@@ -115,7 +115,7 @@ describe('Grades Module', () => {
       );
     };
 
-    const result = await ld.grades.getGrades({ periodId: '2023-2024' });
+    const result = await ld.grades.getGrades({ year: '2023-2024' });
 
     expect(lastRequest).toBeDefined();
     expect(lastRequest!.url).toContain('/eleves/9876/notes.awp');

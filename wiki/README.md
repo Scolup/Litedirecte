@@ -2,7 +2,7 @@
   <picture><source media="(prefers-color-scheme: light)" srcset="https://shieldcn.dev/header/glow.svg?title=Docs&amp;subtitle=Learn+how+to+use+Litedirecte.&amp;logo=lu%3ABook&amp;mode=light&amp;theme=blue&amp;align=left" /><img alt="Docs | Learn how to use Litedirecte." src="https://shieldcn.dev/header/glow.svg?title=Docs&amp;subtitle=Learn+how+to+use+Litedirecte.&amp;logo=lu%3ABook&amp;mode=dark&amp;theme=blue&amp;align=left" /></picture>
 </p>
 
-Welcome to the guide for **Litedirecte**! Litedirecte is _the best_ SDK for interacting with EcoleDirecte _(approved and used by Scolup!)_.
+Welcome to the guide for **Litedirecte**! Litedirecte is _the best_ SDK for interacting with EcoleDirecte (api/apip host routing, account-type aware paths) _(approved and used by Scolup!)_.
 
 ---
 

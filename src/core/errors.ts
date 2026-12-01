@@ -90,13 +90,27 @@ export class EdUnsupportedModuleError extends EdError {
 }
 
 export const ED_CODE_MESSAGES: Record<string, string> = {
+  '202': 'First login: create the account',
+  '210': 'No data found',
+  '220': 'Wrong answer to the secret question',
+  '221': 'Identifiant already personalised',
+  '235': 'Identifiant already exists',
   '250': 'Two-factor authentication required',
+  '401': 'Session expired: Token invalid or expired',
+  '403': 'Forbidden action',
   '505': 'Invalid username or password',
+  '506': 'Invalid SMS code',
+  '516': 'This site is currently closed',
+  '518': 'Your user record does not exist',
   '520': 'Session expired: Invalid session token',
-  '521': 'Session expired: Re-login required',
   '522': 'Invalid headers or signature',
   '525': 'Session expired: Token is missing or invalid',
-  '526': 'Session expired: Please sign in again',
+  '526': 'Access token invalid: sign in again',
+  '530': 'Access denied',
+  '535': 'Not exported',
+  '580': 'Error while sending the message',
+  '585': 'Not available',
+  '600': 'User type not supported',
 };
 
 export function getFriendlyErrorMessage(code: string, defaultMessage: string): string {

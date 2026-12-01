@@ -552,6 +552,49 @@ describe('Authentication Flow', () => {
     }
   });
 
+  it('A6b: renewal uses apip for a teacher account while GTK/login stay on api', async () => {
+    const store = new Map<string, string>([
+      ['ed_access_token_9876', 'saved_access_token'],
+      ['ed_uuid_9876', 'saved_uuid'],
+    ]);
+    const { ld: ld2 } = createTestClient({
+      storage: {
+        get: (k: string) => store.get(k) ?? null,
+        set: (k: string, v: string) => void store.set(k, v),
+        delete: (k: string) => void store.delete(k),
+      },
+    });
+    try {
+      ld2.ctx.account = { ...mockRawAccount, typeCompte: 'P' } as any;
+      ld2.ctx.token = 'expired_token';
+
+      mockResponses.set('/login.awp?gtk=1', () => ({
+        status: 200,
+        headers: { 'set-cookie': 'GTK=g; Path=/' },
+        body: { code: 200, token: '', message: '', data: {} },
+      }));
+      mockResponses.set('/login.awp?v=', () => ({
+        status: 200,
+        headers: { 'X-Token': 'new_token' },
+        body: {
+          code: 200,
+          token: 'new_token',
+          message: '',
+          data: { accounts: [{ ...mockRawAccount, typeCompte: 'P' }] },
+        },
+      }));
+
+      await ld2.auth.refreshToken();
+
+      const gtk = requests.find((r) => r.url.includes('gtk=1'));
+      const renewal = requests.find((r) => r.url.includes('login.awp?v=') && r.body?.isReLogin);
+      expect(gtk!.url).toStartWith('https://api.ecoledirecte.com/v3/');
+      expect(renewal!.url).toStartWith('https://apip.ecoledirecte.com/v3/');
+    } finally {
+      ld2.destroy();
+    }
+  });
+
   it('A7: a failed token refresh sets the sync state to auth-required', async () => {
     const { ld: ld2, storage } = createTestClient();
     try {

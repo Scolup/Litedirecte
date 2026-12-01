@@ -59,8 +59,11 @@ Retrieves the question set and candidate choices for a specific QCM.
 ld.qcms.getQcmDetail(
   idQcm: number,
   idAssociation: number,
+  options?: { national?: boolean; force?: boolean; mockMode?: boolean },
 ): Promise<any>
 ```
+
+- `national` *(boolean, optional)*: open the shared national quiz (`national/` path segment).
 
 ---
 

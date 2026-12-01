@@ -1,6 +1,6 @@
 // © 2026 typeof (Scolup) | Licensed under AGPL 3.0
 import { edFetch } from '../../core/fetch';
-import { postOptions, requireCurrentAccount } from '../../core/request';
+import { accountSegment, postOptions, requireCurrentAccount } from '../../core/request';
 import { requireModule } from '../../core/modules';
 import { encodeBase64 } from '../../core/transform';
 import type { EdContext } from '../../core/context';
@@ -53,7 +53,7 @@ export class HomeworkNamespace {
   getHomework = async (options: GetHomeworkOptions = {}): Promise<any> => {
     const account = requireCurrentAccount(this.ctx);
     requireModule(this.ctx, 'homework', options.mockMode);
-    const endpoint = `/Eleves/${account.id}/cahierdetexte.awp?verbe=get`;
+    const endpoint = `/eleves/${account.id}/cahierdetexte.awp?verbe=get`;
     return readResource<any>(this.ctx, 'homework', endpoint, {
       accountId: account.id,
       suffix: 'index',
@@ -78,7 +78,7 @@ export class HomeworkNamespace {
     requireModule(this.ctx, 'homework', options.mockMode);
     assertValidDate(date, 'date');
     const formattedDate = dayjs(date).format('YYYY-MM-DD');
-    const endpoint = `/Eleves/${account.id}/cahierdetexte/${formattedDate}.awp?verbe=get`;
+    const endpoint = `/eleves/${account.id}/cahierdetexte/${formattedDate}.awp?verbe=get`;
     return readResource<any>(this.ctx, 'homework', endpoint, {
       accountId: account.id,
       suffix: `date=${formattedDate}`,
@@ -128,7 +128,7 @@ export class HomeworkNamespace {
     assertNonEmptyString(message, 'message');
     const account = requireCurrentAccount(this.ctx);
     requireModule(this.ctx, 'homework', options.mockMode);
-    const endpoint = `/eleves/${account.id}/afaire/commentaires.awp?verbe=post`;
+    const endpoint = `/${accountSegment(account.typeCompte)}/${account.id}/afaire/commentaires.awp?verbe=post`;
     const result = await edFetch<{ id: number }>(this.ctx, endpoint, {
       ...postOptions({ idContenu, message: encodeBase64(message) }),
       queued: true,
@@ -149,7 +149,7 @@ async function setDoneState(
   for (const id of homeworkIds) assertPositiveInteger(id, 'homeworkId');
   const account = requireCurrentAccount(ctx);
   requireModule(ctx, 'homework', options.mockMode);
-  const result = await edFetch<any>(ctx, `/Eleves/${account.id}/cahierdetexte.awp?verbe=put`, {
+  const result = await edFetch<any>(ctx, `/eleves/${account.id}/cahierdetexte.awp?verbe=put`, {
     ...postOptions({
       idDevoirsEffectues: done ? homeworkIds : [],
       idDevoirsNonEffectues: done ? [] : homeworkIds,

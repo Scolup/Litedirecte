@@ -79,13 +79,14 @@ export function transform(data: any): any {
           key === 'contenu' ||
           key === 'content' ||
           key === 'message' ||
+          key === 'commentaire' ||
           key.startsWith('libelleEval')
         ) {
           value = safeDecodeBase64(value);
         } else {
           value = transform(value);
         }
-      } else if (key === 'propositions' && Array.isArray(value)) {
+      } else if ((key === 'propositions' || key === 'appreciations') && Array.isArray(value)) {
         value = value.map((v) => (typeof v === 'string' ? safeDecodeBase64(v) : v));
       } else {
         value = transform(value);

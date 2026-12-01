@@ -305,7 +305,7 @@ ld.downloads.download(options?: DownloadOptions): Promise<ArrayBuffer | Blob | R
 
 #### Options (`DownloadOptions`)
 - `as` *("buffer" | "blob" | "stream")*: The format to return. Defaults to `"buffer"`.
-- `params` *(Record<string, any>)*: Extra post body parameters.
+- `params` *(Record<string, any>)*: Download params. `fichierId`/`leTypeDeFichier` are sent as query params; `forceDownload` is sent in the body. Legacy `id`/`type`/`fileId` keys are mapped for compatibility.
 - `mockMode` *(boolean)*: Return a small mock `Response` instead of requesting.
 
 #### Example (Writing a downloaded PDF to disk in Node/Bun):
@@ -318,9 +318,9 @@ await ld.auth.login("your_username", "your_password");
 
 const fileArrayBuffer = await ld.downloads.download({
   params: {
+    fichierId: 12345,
+    leTypeDeFichier: "Note",
     forceDownload: 0,
-    id: 12345,
-    type: "bulletin",
   },
 });
 

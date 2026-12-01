@@ -100,11 +100,34 @@ describe('Forms Module', () => {
     const result = await ld.qcms.getQcmDetail(22, 11);
 
     expect(lastRequest).toBeDefined();
-    expect(lastRequest!.url).toContain('/eleves/9876/qcms/22/associations/11.awp');
+    expect(lastRequest!.url).toContain(
+      'https://api.ecoledirecte.com/v3/eleves/9876/qcms/22/associations/11.awp',
+    );
     expect(lastRequest!.body).toEqual({ anneeQCMs: '' });
     expect(result.idQcm).toBe(22);
     expect(result.questions[0].id).toBe(123);
     expect(result.questions[0].libelle).toBe('What is 2+2?');
+  });
+
+  it('opens a national quiz on apip for teachers', async () => {
+    ld.ctx.account = testAccount({ typeCompte: 'P' });
+    globalThis.fetch = async (input, init) => {
+      lastRequest = {
+        url: input.toString(),
+        method: init?.method || 'GET',
+        body: init?.body?.toString() ?? '',
+      };
+      return new Response(JSON.stringify({ code: 200, message: '', data: {} }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    };
+
+    await ld.qcms.getQcmDetail(22, 11, { national: true });
+
+    expect(lastRequest!.url).toContain(
+      'https://apip.ecoledirecte.com/v3/enseignants/9876/national/qcms/22/associations/11.awp',
+    );
   });
 
   it('updates QCM status', async () => {
@@ -180,7 +203,7 @@ describe('Forms Module', () => {
 
     expect(lastRequest).toBeDefined();
     expect(lastRequest!.url).toContain(
-      '/eleves/9876/qcms/22/associations/11/participants/444/reponse/555.awp',
+      '/eleves/9876/qcms/22/associations/11/participants/444/reponse/123.awp',
     );
     expect(lastRequest!.body).toEqual({
       reponse: {

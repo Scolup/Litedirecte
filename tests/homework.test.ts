@@ -66,7 +66,7 @@ describe('Homework Module', () => {
     const result = await ld.homework.getHomework();
 
     expect(requests.length).toBe(1);
-    expect(requests[0].url).toContain('/Eleves/9876/cahierdetexte.awp');
+    expect(requests[0].url).toContain('/eleves/9876/cahierdetexte.awp');
     expect(result['2023-10-15']).toBeDefined();
     expect(result['2023-10-15'][0].idDevoir).toBe(1);
     expect(result['2023-10-15'][0].effectue).toBe('0');
@@ -109,7 +109,7 @@ describe('Homework Module', () => {
     const result = await ld.homework.getHomeworkForDate('2023-10-15');
 
     expect(requests.length).toBe(1);
-    expect(requests[0].url).toContain('/Eleves/9876/cahierdetexte/2023-10-15.awp');
+    expect(requests[0].url).toContain('/eleves/9876/cahierdetexte/2023-10-15.awp');
 
     expect(result.subjects).toBeDefined();
     expect(result.subjects[0].matiere).toBe('Maths');
@@ -182,7 +182,7 @@ describe('Homework Module', () => {
     const result = await ld.homework.markAsDone([1, 2]);
 
     expect(requests.length).toBe(1);
-    expect(requests[0].url).toContain('/Eleves/9876/cahierdetexte.awp');
+    expect(requests[0].url).toContain('/eleves/9876/cahierdetexte.awp');
     expect(requests[0].body).toEqual({
       idDevoirsEffectues: [1, 2],
       idDevoirsNonEffectues: [],
@@ -220,7 +220,7 @@ describe('Homework Module', () => {
     const result = await ld.homework.markAsUndone([3, 4]);
 
     expect(requests.length).toBe(1);
-    expect(requests[0].url).toContain('/Eleves/9876/cahierdetexte.awp');
+    expect(requests[0].url).toContain('/eleves/9876/cahierdetexte.awp');
     expect(requests[0].body).toEqual({
       idDevoirsEffectues: [],
       idDevoirsNonEffectues: [3, 4],

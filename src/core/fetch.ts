@@ -10,7 +10,9 @@ import {
   buildHeaders,
   buildRequestBody,
   parseJsonResponse,
+  parseXCode,
   sendRequest,
+  type ApiHost,
   type HttpMethod,
   type QueryParams,
 } from './http';
@@ -36,6 +38,8 @@ export interface FetchOptions {
   method?: HttpMethod;
   body?: unknown;
   params?: QueryParams;
+  /** API host override; defaults to `by-type` (docs: `apip` for `P` and `A`). */
+  host?: ApiHost;
   skipAuth?: boolean;
   useGtk?: string;
   twofaToken?: string;
@@ -238,19 +242,13 @@ export async function edFetch<T>(
       throwIfEnded(ctx, startGen);
 
       if (options.isDownload) {
-        if (!response.ok) {
-          if (response.status >= 500) {
-            throw new EdServerError(
-              `Server error: ${response.status}`,
-              'SERVER_ERROR',
-              response.status,
-            );
+        const xCode = parseXCode(response.headers.get('x-code'));
+        const status = xCode ?? response.status;
+        if (!response.ok || status >= 400) {
+          if (status >= 500) {
+            throw new EdServerError(`Server error: ${status}`, 'SERVER_ERROR', status);
           }
-          throw new EdApiError(
-            `Request failed: ${response.status}`,
-            String(response.status),
-            response.status,
-          );
+          throw new EdApiError(`Request failed: ${status}`, String(status), status);
         }
         return response as T;
       }
@@ -258,6 +256,11 @@ export async function edFetch<T>(
       statusCode = response.status;
       headerToken = response.headers.get('x-token');
       data = await parseJsonResponse(response);
+      const xCode = parseXCode(response.headers.get('x-code'));
+      if (xCode !== undefined) {
+        statusCode = xCode;
+        if (xCode >= 400 && data.code === 200) data.code = xCode;
+      }
     }
 
     throwIfEnded(ctx, startGen);
@@ -398,7 +401,8 @@ async function pushOffline(
 }
 
 function prepareRequest(ctx: EdContext, endpoint: string, options: FetchOptions): PreparedRequest {
-  const url = buildApiUrl(ctx, endpoint);
+  const host = options.host ?? 'by-type';
+  const url = buildApiUrl(ctx, endpoint, host);
   appendQueryParams(url, options.params);
   const body = buildRequestBody(endpoint, options.body);
   const headers = buildHeaders(ctx, {
@@ -406,6 +410,7 @@ function prepareRequest(ctx: EdContext, endpoint: string, options: FetchOptions)
     useGtk: options.useGtk,
     twofaToken: options.twofaToken,
     xToken: options.xToken,
+    apiHost: host,
   });
   // Téléversement : pas de Content-Type forcé, le runtime pose
   // multipart/form-data + boundary lui-même.

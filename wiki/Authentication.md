@@ -6,6 +6,9 @@ The authentication module is the gateway to Litedirecte. It manages everything r
 
 ---
 
+## Hosts and account routing
+
+The SDK follows EcoleDirecte host rules: `api.ecoledirecte.com` for E/F/T/W and for login/GTK/doubleauth; `apip.ecoledirecte.com` for P/A after login. `by-type` endpoints resolve at request time from the current account type. Session-expired codes that trigger refresh+replay are `401`, `520`, `525` (`521` is surfaced as its server message).
 ## 🚀 Getting Started
 
 Create a `Litedirecte` instance, then log in with your username and password. The constructor performs no I/O and never loads a session by itself — restoring a saved session stays explicit via `ld.auth.loadSession()`.
@@ -196,7 +199,8 @@ interface Account {
   id: number;
   uid: string;
   identifiant: string;
-  typeCompte: "E" | "P" | "A" | "F"; // "E" for student
+  /** `E` student, `1`/`2` family (older `F`), `P` teacher, `A` staff, `T` tutor, `W` workspace. */
+  typeCompte: "E" | "P" | "A" | "F" | "1" | "2" | "T" | "W";
   prenom: string;
   nom: string;
   email: string;

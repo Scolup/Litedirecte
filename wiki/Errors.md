@@ -142,12 +142,27 @@ EcoleDirecte API relies on numeric response codes. The SDK automatically maps th
 
 | Raw Code | Status | Friendly Description mapped by SDK |
 | :--- | :--- | :--- |
-| `202` | First Login | First login required: password/identifiers not yet customized |
-| `240` | Charte Required | Charte d'utilisation must be accepted |
-| `250` | Double Auth Required | Two-factor authentication required |
-| `505` | Invalid Credentials | Invalid username or password |
-| `520` | Token Invalid | Session expired: Invalid session token |
-| `521` | Re-login Required | Session expired: Re-login required |
-| `522` | Bad Signature | Invalid headers or signature |
-| `525` | Missing/Invalid Token | Session expired: Token is missing or invalid |
-| `526` | Renewal expired | Session expired: Please sign in again |
+| `202` | First login | First login: create the account |
+| `210` | Empty data | No data found |
+| `220` | Wrong secret answer | Wrong answer to the secret question |
+| `221` | Identifiant already set | Identifiant already personalised |
+| `235` | Identifiant exists | Identifiant already exists |
+| `240` | Charte required | Charte d'utilisation must be accepted |
+| `250` | 2FA required | Two-factor authentication required |
+| `401` | Session expired | Session expired: Token invalid or expired |
+| `403` | Forbidden | Forbidden action |
+| `505` | Invalid credentials | Invalid username or password |
+| `506` | Invalid SMS code | Invalid SMS code |
+| `516` | Site closed | This site is currently closed |
+| `518` | User missing | Your user record does not exist |
+| `520` | Session expired | Session expired: Invalid session token |
+| `522` | Bad signature | Invalid headers or signature |
+| `525` | Session expired | Session expired: Token is missing or invalid |
+| `526` | Access token invalid | Access token invalid: sign in again |
+| `530` | Access denied | Access denied |
+| `535` | Not exported | Not exported |
+| `580` | Message send error | Error while sending the message |
+| `585` | Not available | Not available |
+| `600` | Unsupported user type | User type not supported |
+
+Dead-token codes that trigger an automatic refresh+replay once: `401`, `520`, `525`.

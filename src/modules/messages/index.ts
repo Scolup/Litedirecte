@@ -1,6 +1,6 @@
 // © 2026 typeof (Scolup) | Licensed under AGPL 3.0
 import { edFetch, type FetchOptions } from '../../core/fetch';
-import { postOptions, requireCurrentAccount } from '../../core/request';
+import { accountSegment, postOptions, requireCurrentAccount } from '../../core/request';
 import { encodeBase64, toAsciiEntities } from '../../core/transform';
 import { EdValidationError } from '../../core/errors';
 import type { EdContext } from '../../core/context';
@@ -128,8 +128,8 @@ export class MessagesNamespace {
     const resolvedYear = resolveYear(year);
     const endpoint =
       folderId !== undefined
-        ? `/eleves/${account.id}/messages.awp?force=false&typeRecuperation=classeur&idClasseur=${folderId}&orderBy=date&order=desc&query=&onlyRead=&page=${page}&itemsPerPage=100&getAll=0&verbe=get`
-        : `/eleves/${account.id}/messages.awp?verbe=get&getAll=1&force=true`;
+        ? `/${accountSegment(account.typeCompte)}/${account.id}/messages.awp?force=false&typeRecuperation=classeur&idClasseur=${folderId}&orderBy=date&order=desc&query=&onlyRead=&page=${page}&itemsPerPage=100&getAll=0&verbe=get`
+        : `/${accountSegment(account.typeCompte)}/${account.id}/messages.awp?verbe=get&getAll=1&force=true`;
     return readResource<any>(this.ctx, 'messages', endpoint, {
       accountId: account.id,
       suffix: `list.year=${resolvedYear}.folder=${folderId ?? ''}.page=${page}`,
@@ -154,7 +154,7 @@ export class MessagesNamespace {
     const account = requireCurrentAccount(this.ctx);
     const mode = options.mode ?? 'destinataire';
     const resolvedYear = resolveYear(options.year);
-    const endpoint = `/eleves/${account.id}/messages/${id}.awp?verbe=get&mode=${mode}`;
+    const endpoint = `/${accountSegment(account.typeCompte)}/${account.id}/messages/${id}.awp?verbe=get&mode=${mode}`;
     return readResource<any>(this.ctx, 'messages', endpoint, {
       accountId: account.id,
       suffix: `detail.${id}.${mode}.${resolvedYear}`,
@@ -253,7 +253,7 @@ export class MessagesNamespace {
 
     const account = requireCurrentAccount(this.ctx);
 
-    const endpoint = `/eleves/${account.id}/messages.awp?verbe=post`;
+    const endpoint = `/${accountSegment(account.typeCompte)}/${account.id}/messages.awp?verbe=post`;
     const result = await edFetch<{ success: boolean }>(this.ctx, endpoint, {
       ...postOptions({
         message: {
@@ -296,7 +296,7 @@ export class MessagesNamespace {
     options: MarkMessageOptions = {},
   ): Promise<{ success: boolean }> => {
     const account = requireCurrentAccount(this.ctx);
-    const endpoint = `/eleves/${account.id}/messages.awp?verbe=put`;
+    const endpoint = `/${accountSegment(account.typeCompte)}/${account.id}/messages.awp?verbe=put`;
     const normalized = normalizeMessageIds(ids);
     const result = await edFetch<{ success: boolean }>(
       this.ctx,
@@ -320,7 +320,7 @@ export class MessagesNamespace {
     options: MarkMessageOptions = {},
   ): Promise<{ success: boolean }> => {
     const account = requireCurrentAccount(this.ctx);
-    const endpoint = `/eleves/${account.id}/messages.awp?verbe=put`;
+    const endpoint = `/${accountSegment(account.typeCompte)}/${account.id}/messages.awp?verbe=put`;
     const normalized = normalizeMessageIds(ids);
     const result = await edFetch<{ success: boolean }>(
       this.ctx,
@@ -372,7 +372,8 @@ export class MessagesNamespace {
     ids: number | number[],
     options: MarkMessageOptions = {},
   ): Promise<{ success: boolean }> => {
-    const endpoint = `/eleves/${requireCurrentAccount(this.ctx).id}/messages.awp?verbe=put`;
+    const account = requireCurrentAccount(this.ctx);
+    const endpoint = `/${accountSegment(account.typeCompte)}/${account.id}/messages.awp?verbe=put`;
     const normalized = normalizeMessageIds(ids);
     const result = await edFetch<{ success: boolean }>(
       this.ctx,
@@ -389,7 +390,8 @@ export class MessagesNamespace {
     ids: number | number[],
     options: MarkMessageOptions = {},
   ): Promise<{ success: boolean }> => {
-    const endpoint = `/eleves/${requireCurrentAccount(this.ctx).id}/messages.awp?verbe=put`;
+    const account = requireCurrentAccount(this.ctx);
+    const endpoint = `/${accountSegment(account.typeCompte)}/${account.id}/messages.awp?verbe=put`;
     const normalized = normalizeMessageIds(ids);
     const result = await edFetch<{ success: boolean }>(
       this.ctx,
@@ -407,7 +409,8 @@ export class MessagesNamespace {
     folderId: number,
     options: MarkMessageOptions = {},
   ): Promise<{ success: boolean }> => {
-    const endpoint = `/eleves/${requireCurrentAccount(this.ctx).id}/messages.awp?verbe=put`;
+    const account = requireCurrentAccount(this.ctx);
+    const endpoint = `/${accountSegment(account.typeCompte)}/${account.id}/messages.awp?verbe=put`;
     const normalized = normalizeMessageIds(ids);
     const result = await edFetch<{ success: boolean }>(
       this.ctx,

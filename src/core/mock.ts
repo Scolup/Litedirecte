@@ -1170,7 +1170,12 @@ function matchEndpoint(endpoint: string, options: FetchOptions): unknown {
   if (e.includes('/timelineAccueilCommun.awp')) return MOCK_TIMELINE_COMMUN;
   if (e.includes('/timeline.awp')) return MOCK_TIMELINE_ELEVE;
 
-  if (e.includes('/elevesDocuments.awp')) return MOCK_DOCUMENTS;
+  if (
+    e.includes('/elevesDocuments.awp') ||
+    e.includes('/familledocuments.awp') ||
+    e.includes('/adultesDocuments.awp')
+  )
+    return MOCK_DOCUMENTS;
   if (e.includes('/logins/')) return MOCK_SETTINGS;
   if (e.includes('/parametreIndividuel.awp')) return { success: true };
 

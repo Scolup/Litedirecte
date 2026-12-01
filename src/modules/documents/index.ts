@@ -5,9 +5,28 @@ import { readResource } from '../../core/cache';
 import type { EdContext } from '../../core/context';
 
 export interface GetDocumentsOptions {
+  /** Past school year (`2024-2025`); omit for the current one. */
+  archive?: string;
   mockMode?: boolean;
   /** Skip the cache, fetch from the network, and write the result through. */
   force?: boolean;
+}
+
+/** Document endpoint and `listesPieces` flag per account type (docs: student/family/adult). */
+function documentsEndpoint(typeCompte: string | undefined): string {
+  switch (typeCompte) {
+    case '1':
+    case '2':
+    case 'F':
+      return '/familledocuments.awp';
+    case 'T':
+      return '/adultesDocuments.awp?listesPieces=0';
+    case 'P':
+    case 'A':
+      return '/adultesDocuments.awp?listesPieces=1';
+    default:
+      return '/elevesDocuments.awp';
+  }
 }
 
 /**
@@ -31,9 +50,14 @@ export class DocumentsNamespace {
    */
   getDocuments = async (options: GetDocumentsOptions = {}): Promise<any> => {
     const account = requireCurrentAccount(this.ctx);
-    return readResource<any>(this.ctx, 'documents', '/elevesDocuments.awp?verbe=get', {
+    const base = documentsEndpoint(account.typeCompte);
+    const archive = options.archive ? `&archive=${encodeURIComponent(options.archive)}` : '';
+    const separator = base.includes('?') ? '&' : '?';
+    const endpoint = `${base}${separator}verbe=get${archive}`;
+    return readResource<any>(this.ctx, 'documents', endpoint, {
       accountId: account.id,
-      suffix: 'list',
+      suffix: `list.archive=${options.archive ?? ''}`,
+      host: account.typeCompte === 'P' || account.typeCompte === 'A' ? 'apip' : 'api',
       mockMode: options.mockMode,
       force: options.force,
     });
@@ -41,10 +65,12 @@ export class DocumentsNamespace {
 
   downloadDocument = async (
     documentId: string | number,
-    options: { mockMode?: boolean } = {},
+    options: { type?: string; mockMode?: boolean } = {},
   ): Promise<Response> => {
-    const endpoint = `/telechargement.awp?verbe=get&id=${documentId}`;
+    const type = options.type ? `&leTypeDeFichier=${encodeURIComponent(options.type)}` : '';
+    const endpoint = `/telechargement.awp?verbe=get&fichierId=${documentId}${type}`;
     return edFetch<Response>(this.ctx, endpoint, {
+      body: { forceDownload: 0 },
       isDownload: true,
       mockMode: options.mockMode,
     }) as Promise<Response>;

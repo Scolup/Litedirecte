@@ -64,6 +64,35 @@ describe('Cloud Module', () => {
     expect((result[0] as any).libelle).toBe('My Folder');
   });
 
+  it('opens a subfolder with idFolder', async () => {
+    globalThis.fetch = async (input) => {
+      lastRequest = { url: input.toString(), method: 'POST', body: undefined };
+      return new Response(JSON.stringify({ code: 200, message: '', data: [] }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    };
+
+    await ld.cloud.getCloud({ folderId: 'folder_a/b', depth: 1 });
+
+    expect(lastRequest!.url).toContain('idFolder=folder_a%2Fb');
+  });
+
+  it('uses apip and P for staff cloud paths', async () => {
+    ld.ctx.account = testAccount({ typeCompte: 'A' });
+    globalThis.fetch = async (input) => {
+      lastRequest = { url: input.toString(), method: 'POST', body: undefined };
+      return new Response(JSON.stringify({ code: 200, message: '', data: [] }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    };
+
+    await ld.cloud.getCloud();
+
+    expect(lastRequest!.url).toContain('https://apip.ecoledirecte.com/v3/cloud/P/9876.awp');
+  });
+
   it('creates a new folder under a parent node', async () => {
     globalThis.fetch = async (input, init) => {
       const urlStr = input.toString();
