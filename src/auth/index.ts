@@ -341,8 +341,20 @@ async function fetchGtkToken(ctx: EdContext): Promise<string> {
     timeoutMs: getConfig(ctx).timeout,
   });
   recordRateHit(ctx);
-  const cookies = response.headers.get('set-cookie') || '';
-  const match = cookies.match(/GTK=([^;]+)/);
+  const cookies =
+    response.headers.get('x-procsy-set-cookie') || response.headers.get('set-cookie') || '';
+  let cookieHeader = cookies;
+  try {
+    const parsed = JSON.parse(cookies);
+    if (Array.isArray(parsed)) {
+      cookieHeader = parsed
+        .map((setCookie) => String(setCookie).split(';')[0].trim())
+        .filter(Boolean)
+        .join('; ');
+    }
+  } catch {}
+  ctx.procsyCookie = cookieHeader;
+  const match = cookieHeader.match(/(?:^|;\s*)GTK=([^;]+)/);
   return match ? match[1] : '';
 }
 

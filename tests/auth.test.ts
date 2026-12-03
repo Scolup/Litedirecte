@@ -189,6 +189,43 @@ describe('Authentication Flow', () => {
     expect(requests[1].url).toContain('login.awp?v=');
   });
 
+  it('forwards every GTK cookie through Procsy', async () => {
+    const { ld: proxyLd } = createTestClient({ proxyUrl: 'https://proxy.test' });
+    try {
+      mockResponses.set('/login.awp?gtk=1', () => ({
+        status: 200,
+        headers: {
+          'x-procsy-set-cookie': JSON.stringify([
+            'GTK=mocked_gtk_value; Path=/',
+            'long_hex_cookie=abc123; Path=/; HttpOnly',
+          ]),
+        },
+        body: { code: 200, token: '', message: '', data: {} },
+      }));
+
+      mockResponses.set('/login.awp?v=', (req) => {
+        expect(req.headers['X-GTK']).toBe('mocked_gtk_value');
+        expect(req.headers['X-Procsy-Cookie']).toBe('GTK=mocked_gtk_value; long_hex_cookie=abc123');
+        expect(req.headers['Cookie']).toBeUndefined();
+        return {
+          status: 200,
+          headers: { 'X-Token': 'mocked_session_token' },
+          body: {
+            code: 200,
+            token: 'mocked_session_token',
+            message: '',
+            data: { accounts: [mockRawAccount] },
+          },
+        };
+      });
+
+      const result = await proxyLd.auth.login('testuser', 'testpass');
+      expect(result.type).toBe('success');
+    } finally {
+      proxyLd.destroy();
+    }
+  });
+
   it('handles 2FA challenge flow successfully', async () => {
     mockResponses.set('/login.awp?gtk=1', () => ({
       status: 200,

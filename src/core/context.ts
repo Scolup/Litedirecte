@@ -19,6 +19,8 @@ export interface EdContext {
   hasDetectedStorage: boolean;
   token?: string;
   twofaToken?: string;
+  /** Cookie header captured during the GTK handshake, forwarded to Procsy on login. */
+  procsyCookie?: string;
   account?: Account;
   accounts?: Account[];
   lastTokenRefresh?: Date;

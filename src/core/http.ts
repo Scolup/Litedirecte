@@ -119,7 +119,11 @@ export function buildHeaders(
 
   if (options.useGtk) {
     headers['X-GTK'] = options.useGtk;
-    headers['Cookie'] = `GTK=${options.useGtk}`;
+    if (config.proxyUrl) {
+      headers['X-Procsy-Cookie'] = ctx.procsyCookie || `GTK=${options.useGtk}`;
+    } else {
+      headers['Cookie'] = `GTK=${options.useGtk}`;
+    }
   }
 
   return headers;

@@ -155,6 +155,7 @@ When `proxyUrl` is configured, Litedirecte rewrites all outgoing request URLs to
 
 - Moves the user agent from the `User-Agent` header to `X-Procsy-User-Agent`, which bypasses Chromium's 40450316 issue.
 - Attaches an `X-Procsy-Base-URL` header containing the original EcoleDirecte API base URL, so the proxy knows where to forward the request.
+- Captures the GTK handshake cookies from `X-Procsy-Set-Cookie` and sends them back as `X-Procsy-Cookie`, because browsers cannot read `Set-Cookie` from a cross-origin response.
 
 > **Note**: When `proxyUrl` is **not** set (the default), Litedirecte talks directly to `https://api.ecoledirecte.com/v3`. This works fine in server-side environments where CORS is not a concern.
 
