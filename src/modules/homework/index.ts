@@ -14,6 +14,10 @@ import {
 } from '../../core/validate';
 import dayjs from 'dayjs';
 
+// EcoleDirecte answers 403 to the lowercase `eleves` segment on these routes
+// when a real token is used, even though it routes it with a fake token.
+const HOMEWORK_SEGMENT = 'Eleves';
+
 export interface GetHomeworkOptions {
   mockMode?: boolean;
   /** Skip the cache, fetch from the network, and write the result through. */
@@ -53,7 +57,7 @@ export class HomeworkNamespace {
   getHomework = async (options: GetHomeworkOptions = {}): Promise<any> => {
     const account = requireCurrentAccount(this.ctx);
     requireModule(this.ctx, 'homework', options.mockMode);
-    const endpoint = `/eleves/${account.id}/cahierdetexte.awp?verbe=get`;
+    const endpoint = `/${HOMEWORK_SEGMENT}/${account.id}/cahierdetexte.awp?verbe=get`;
     return readResource<any>(this.ctx, 'homework', endpoint, {
       accountId: account.id,
       suffix: 'index',
@@ -78,7 +82,7 @@ export class HomeworkNamespace {
     requireModule(this.ctx, 'homework', options.mockMode);
     assertValidDate(date, 'date');
     const formattedDate = dayjs(date).format('YYYY-MM-DD');
-    const endpoint = `/eleves/${account.id}/cahierdetexte/${formattedDate}.awp?verbe=get`;
+    const endpoint = `/${HOMEWORK_SEGMENT}/${account.id}/cahierdetexte/${formattedDate}.awp?verbe=get`;
     return readResource<any>(this.ctx, 'homework', endpoint, {
       accountId: account.id,
       suffix: `date=${formattedDate}`,
@@ -149,14 +153,18 @@ async function setDoneState(
   for (const id of homeworkIds) assertPositiveInteger(id, 'homeworkId');
   const account = requireCurrentAccount(ctx);
   requireModule(ctx, 'homework', options.mockMode);
-  const result = await edFetch<any>(ctx, `/eleves/${account.id}/cahierdetexte.awp?verbe=put`, {
-    ...postOptions({
-      idDevoirsEffectues: done ? homeworkIds : [],
-      idDevoirsNonEffectues: done ? [] : homeworkIds,
-    }),
-    queued: true,
-    mockMode: options.mockMode,
-  });
+  const result = await edFetch<any>(
+    ctx,
+    `/${HOMEWORK_SEGMENT}/${account.id}/cahierdetexte.awp?verbe=put`,
+    {
+      ...postOptions({
+        idDevoirsEffectues: done ? homeworkIds : [],
+        idDevoirsNonEffectues: done ? [] : homeworkIds,
+      }),
+      queued: true,
+      mockMode: options.mockMode,
+    },
+  );
   if (!options.mockMode) patchHomeworkDone(ctx, homeworkIds, done);
   return result;
 }
