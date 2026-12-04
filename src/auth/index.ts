@@ -523,6 +523,9 @@ async function handleLoginSuccess(
   if (!main) {
     throw new EdAuthError('No account returned', 'NO_ACCOUNT');
   }
+  if (main.typeCompte !== 'E') {
+    throw new EdAuthError(getFriendlyErrorMessage('600', 'User type not supported'), '600');
+  }
   ctx.account = main;
   ctx.accounts = accounts;
 

@@ -726,4 +726,32 @@ describe('Authentication Flow', () => {
       }
     }
   });
+
+  it('B6: login rejects non-student accounts', async () => {
+    mockResponses.set('/login.awp?gtk=1', () => ({
+      status: 200,
+      headers: { 'set-cookie': 'GTK=g; Path=/' },
+      body: { code: 200, token: '', message: '', data: {} },
+    }));
+    for (const typeCompte of ['1', 'P'] as const) {
+      mockResponses.set('/login.awp?v=', () => ({
+        status: 200,
+        headers: { 'X-Token': 't' },
+        body: {
+          code: 200,
+          token: 't',
+          message: '',
+          data: { accounts: [{ ...mockRawAccount, typeCompte }] },
+        },
+      }));
+      try {
+        await ld.auth.login('testuser', 'testpass');
+        expect(true).toBe(false);
+      } catch (err: any) {
+        expect(err).toBeInstanceOf(EdAuthError);
+        expect(err.code).toBe('600');
+      }
+      expect(ld.auth.getAccount()).toBeUndefined();
+    }
+  });
 });

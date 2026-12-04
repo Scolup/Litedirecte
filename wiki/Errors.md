@@ -165,4 +165,6 @@ EcoleDirecte API relies on numeric response codes. The SDK automatically maps th
 | `585` | Not available | Not available |
 | `600` | Unsupported user type | User type not supported |
 
+`login` also raises `600` locally when the selected account is not a student (`typeCompte !== "E"`), before storing the session.
+
 Dead-token codes that trigger an automatic refresh+replay once: `401`, `520`, `525`.

@@ -78,6 +78,21 @@ describe('Cloud Module', () => {
     expect(lastRequest!.url).toContain('idFolder=folder_a%2Fb');
   });
 
+  it('uses the student cloud path for family accounts', async () => {
+    ld.ctx.account = testAccount({ typeCompte: '1' });
+    globalThis.fetch = async (input) => {
+      lastRequest = { url: input.toString(), method: 'POST', body: undefined };
+      return new Response(JSON.stringify({ code: 200, message: '', data: [] }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    };
+
+    await ld.cloud.getCloud();
+
+    expect(lastRequest!.url).toContain('https://api.ecoledirecte.com/v3/cloud/E/9876.awp');
+  });
+
   it('uses apip and P for staff cloud paths', async () => {
     ld.ctx.account = testAccount({ typeCompte: 'A' });
     globalThis.fetch = async (input) => {

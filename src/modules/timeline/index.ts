@@ -1,5 +1,5 @@
 // © 2026 typeof (Scolup) | Licensed under AGPL 3.0
-import { requireCurrentAccount } from '../../core/request';
+import { accountLetter, requireCurrentAccount } from '../../core/request';
 import { readResource } from '../../core/cache';
 import type { EdContext } from '../../core/context';
 
@@ -52,11 +52,10 @@ export class TimelineNamespace {
     return readResource<any>(
       this.ctx,
       'commonTimeline',
-      `/${account.typeCompte}/${account.id}/timelineAccueilCommun.awp?verbe=get`,
+      `/${accountLetter(account.typeCompte)}/${account.id}/timelineAccueilCommun.awp?verbe=get`,
       {
         accountId: account.id,
         suffix: 'list',
-        host: 'apip',
         mockMode: options.mockMode,
         force: options.force,
       },

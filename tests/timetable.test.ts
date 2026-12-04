@@ -79,6 +79,28 @@ describe('Timetable Module', () => {
     expect(result.timetable[0].matiere).toBe('Mathematics');
   });
 
+  it('uses the student segment for family accounts', async () => {
+    ld.ctx.account = testAccount({ typeCompte: '1' });
+    globalThis.fetch = async (input) => {
+      requests.push({ url: input.toString(), method: 'POST', body: undefined });
+      return new Response(
+        JSON.stringify({ code: 200, message: '', data: { url: 'ical_url_hash' } }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } },
+      );
+    };
+
+    await ld.timetable.getTimetable({
+      startDate: '2023-10-15',
+      endDate: '2023-10-16',
+      force: true,
+    });
+    await ld.timetable.getTimetableIcalUrl();
+
+    expect(requests.length).toBe(2);
+    expect(requests[0].url).toContain('/E/9876/emploidutemps.awp');
+    expect(requests[1].url).toContain('/ical/E/9876/url.awp');
+  });
+
   it('retrieves ICAL timetable URL', async () => {
     globalThis.fetch = async (input, init) => {
       const urlStr = input.toString();

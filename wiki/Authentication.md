@@ -8,7 +8,11 @@ The authentication module is the gateway to Litedirecte. It manages everything r
 
 ## Hosts and account routing
 
-The SDK follows EcoleDirecte host rules: `api.ecoledirecte.com` for E/F/T/W and for login/GTK/doubleauth; `apip.ecoledirecte.com` for P/A after login. `by-type` endpoints resolve at request time from the current account type. Session-expired codes that trigger refresh+replay are `401`, `520`, `525` (`521` is surfaced as its server message).
+The SDK follows EcoleDirecte host rules: `api.ecoledirecte.com` for E/F/T/W and for login/GTK/doubleauth; `apip.ecoledirecte.com` for P/A after login. `by-type` endpoints resolve at request time from the current account type. Student-scoped paths (timetable, iCal, timeline, cloud) always use the `E` segment; numeric family types (`1`, `2`, `F`) also map to it, but the SDK only logs in student accounts. Session-expired codes that trigger refresh+replay are `401`, `520`, `525` (`521` is surfaced as its server message).
+
+## Supported accounts
+
+Only student accounts (`typeCompte: "E"`) can log in. Family, teacher and staff accounts are rejected after the credentials step with an `EdAuthError` carrying code `600` (`User type not supported`), before any session is stored.
 ## 🚀 Getting Started
 
 Create a `Litedirecte` instance, then log in with your username and password. The constructor performs no I/O and never loads a session by itself — restoring a saved session stays explicit via `ld.auth.loadSession()`.

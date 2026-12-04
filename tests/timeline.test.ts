@@ -114,6 +114,27 @@ describe('Timeline Module', () => {
     expect(result.postits[0].contenu).toBe('Important reminder!');
   });
 
+  it('fetches common timeline from the student host for student and family accounts', async () => {
+    for (const typeCompte of ['E', '1'] as const) {
+      ld.ctx.account = testAccount({ typeCompte });
+      requests = [];
+      globalThis.fetch = async (input) => {
+        requests.push({ url: input.toString(), method: 'POST', body: undefined });
+        return new Response(JSON.stringify({ code: 200, message: '', data: {} }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      };
+
+      await ld.timeline.getCommonTimeline({ force: true });
+
+      expect(requests.length).toBe(1);
+      expect(requests[0].url).toContain(
+        'https://api.ecoledirecte.com/v3/E/9876/timelineAccueilCommun.awp',
+      );
+    }
+  });
+
   it('decodes chunked (multi-line) base64 sticky notes', async () => {
     const html =
       '<div><p><strong>Sortie scolaire</strong> : prévoir pique-nique, gourde et crème solaire. Rendez-vous à 8h00 devant le portail.</p></div>';

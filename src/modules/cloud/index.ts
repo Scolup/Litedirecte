@@ -1,6 +1,6 @@
 // © 2026 typeof (Scolup) | Licensed under AGPL 3.0
 import { edFetch } from '../../core/fetch';
-import { postOptions, requireCurrentAccount } from '../../core/request';
+import { accountLetter, postOptions, requireCurrentAccount } from '../../core/request';
 import { assertIntegerInRange, assertNonEmptyString } from '../../core/validate';
 import { EdValidationError } from '../../core/errors';
 import { readResource } from '../../core/cache';
@@ -24,7 +24,7 @@ export interface UploadCloudFileOptions extends CloudMutationOptions {}
 
 /** Cloud paths use the account letter; staff (`A`) uses `P` (docs: family/student cloud). */
 function cloudType(typeCompte: string | undefined): string {
-  return typeCompte === 'A' ? 'P' : (typeCompte ?? 'E');
+  return typeCompte === 'A' ? 'P' : accountLetter(typeCompte);
 }
 
 /**
