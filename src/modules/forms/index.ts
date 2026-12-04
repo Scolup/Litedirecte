@@ -1,7 +1,7 @@
 // © 2026 typeof (Scolup) | Licensed under AGPL 3.0
 import { edFetch } from '../../core/fetch';
 import { assertPositiveInteger } from '../../core/validate';
-import { accountSegment, postOptions, requireCurrentAccount } from '../../core/request';
+import { accountSegment, postOptions, requireStudentAccount } from '../../core/request';
 import { readResource } from '../../core/cache';
 import type { EdContext } from '../../core/context';
 
@@ -49,7 +49,7 @@ export class QcmsNamespace {
    * ```
    */
   getQcms = async (options: QcmOptions = {}): Promise<any> => {
-    const account = requireCurrentAccount(this.ctx);
+    const account = requireStudentAccount(this.ctx);
     const endpoint = `/eleves/${account.id}/qcms/0/associations.awp?verbe=get`;
     return readResource<any>(this.ctx, 'qcms', endpoint, {
       accountId: account.id,
@@ -75,7 +75,7 @@ export class QcmsNamespace {
   ): Promise<any> => {
     assertPositiveInteger(idQcm, 'idQcm');
     assertPositiveInteger(idAssociation, 'idAssociation');
-    const account = requireCurrentAccount(this.ctx);
+    const account = requireStudentAccount(this.ctx);
     const national = options.national ? 'national/' : '';
     const endpoint = `/${accountSegment(account.typeCompte)}/${account.id}/${national}qcms/${idQcm}/associations/${idAssociation}.awp?verbe=get`;
     const body = { anneeQCMs: '' };
@@ -104,7 +104,7 @@ export class QcmsNamespace {
     options: QcmOptions = {},
   ): Promise<{ success: boolean }> => {
     assertQcmIds(idQcm, idAssociation, idParticipant);
-    const account = requireCurrentAccount(this.ctx);
+    const account = requireStudentAccount(this.ctx);
     const endpoint = `/eleves/${account.id}/qcms/${idQcm}/associations/${idAssociation}/participants/${idParticipant}.awp?verbe=patch`;
     return edFetch<{ success: boolean }>(this.ctx, endpoint, {
       ...postOptions({ action }, { mockMode: options.mockMode }),
@@ -127,7 +127,7 @@ export class QcmsNamespace {
     assertQcmIds(params.idQcm, params.idAssociation, params.idParticipant);
     assertPositiveInteger(params.idReponse, 'idReponse');
     assertPositiveInteger(params.idQuestion, 'idQuestion');
-    const account = requireCurrentAccount(this.ctx);
+    const account = requireStudentAccount(this.ctx);
     const endpoint = `/eleves/${account.id}/qcms/${params.idQcm}/associations/${params.idAssociation}/participants/${params.idParticipant}/reponse/${params.idQuestion}.awp?verbe=patch`;
     return edFetch<{ success: boolean }>(this.ctx, endpoint, {
       ...postOptions(

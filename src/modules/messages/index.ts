@@ -1,6 +1,13 @@
 // © 2026 typeof (Scolup) | Licensed under AGPL 3.0
 import { edFetch, type FetchOptions } from '../../core/fetch';
-import { accountSegment, postOptions, requireCurrentAccount } from '../../core/request';
+import {
+  accountSegment,
+  activeChild,
+  isFamilyAccount,
+  postOptions,
+  requireCurrentAccount,
+  requireStudentAccount,
+} from '../../core/request';
 import { encodeBase64, toAsciiEntities } from '../../core/transform';
 import { EdValidationError } from '../../core/errors';
 import type { EdContext } from '../../core/context';
@@ -18,6 +25,8 @@ import {
 } from '../../core/validate';
 
 export interface GetMessagesOptions {
+  /** Linked student mailbox when the current session is a family account. */
+  childId?: number;
   folderId?: number;
   page?: number;
   year?: string;
@@ -27,6 +36,7 @@ export interface GetMessagesOptions {
 }
 
 export interface GetMessageOptions {
+  childId?: number;
   year?: string;
   mode?: 'destinataire' | 'expediteur';
   mockMode?: boolean;
@@ -122,9 +132,12 @@ export class MessagesNamespace {
    * ```
    */
   getMessages = async (options: GetMessagesOptions = {}): Promise<any> => {
-    const { folderId, page = 0, year, mockMode, force } = options;
+    const { folderId, page = 0, year, mockMode, force, childId } = options;
     assertNonNegativeInteger(page, 'page');
-    const account = requireCurrentAccount(this.ctx);
+    const account =
+      childId === undefined
+        ? requireCurrentAccount(this.ctx)
+        : requireStudentAccount(this.ctx, childId);
     const resolvedYear = resolveYear(year);
     const endpoint =
       folderId !== undefined
@@ -151,7 +164,10 @@ export class MessagesNamespace {
    */
   getMessage = async (id: number, options: GetMessageOptions = {}): Promise<any> => {
     assertPositiveNumber(id, 'message id');
-    const account = requireCurrentAccount(this.ctx);
+    const account =
+      options.childId === undefined
+        ? requireCurrentAccount(this.ctx)
+        : requireStudentAccount(this.ctx, options.childId);
     const mode = options.mode ?? 'destinataire';
     const resolvedYear = resolveYear(options.year);
     const endpoint = `/${accountSegment(account.typeCompte)}/${account.id}/messages/${id}.awp?verbe=get&mode=${mode}`;
@@ -178,7 +194,20 @@ export class MessagesNamespace {
   getContacts = async (options: GetContactsOptions = {}): Promise<any> => {
     const type = options.type ?? 'P';
     const account = requireCurrentAccount(this.ctx);
-    const classId = options.classId ?? account.profile?.classe?.id;
+    if (isFamilyAccount(account) && type === 'A') {
+      return readResource<any>(
+        this.ctx,
+        'messages',
+        '/messagerie/contacts/personnels.awp?verbe=get',
+        {
+          accountId: account.id,
+          suffix: 'contacts.family.staff',
+          ...options,
+        },
+      );
+    }
+    const classId =
+      options.classId ?? activeChild(this.ctx)?.classe?.id ?? account.profile?.classe?.id;
     if (classId === undefined) {
       throw new EdValidationError(
         'no class id for the current account: pass classId (accounts without a class, e.g. staff)',
@@ -272,7 +301,11 @@ export class MessagesNamespace {
             displayText: f.displayText ?? f.libelle,
             unc: f.unc,
           })),
-          from: { role: account.typeCompte, id: account.id, read: true },
+          from: {
+            role: isFamilyAccount(account) ? 'F' : account.typeCompte,
+            id: account.id,
+            read: true,
+          },
         },
         anneeMessages: '',
       }),

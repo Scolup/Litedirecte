@@ -727,13 +727,13 @@ describe('Authentication Flow', () => {
     }
   });
 
-  it('B6: login rejects non-student accounts', async () => {
+  it('B6: login rejects unsupported accounts', async () => {
     mockResponses.set('/login.awp?gtk=1', () => ({
       status: 200,
       headers: { 'set-cookie': 'GTK=g; Path=/' },
       body: { code: 200, token: '', message: '', data: {} },
     }));
-    for (const typeCompte of ['1', 'P'] as const) {
+    for (const typeCompte of ['A', 'P'] as const) {
       mockResponses.set('/login.awp?v=', () => ({
         status: 200,
         headers: { 'X-Token': 't' },

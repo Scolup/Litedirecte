@@ -17,6 +17,7 @@ export type {
   EdResponse,
   AccountType,
   Account,
+  FamilyChild,
   UserProfile,
   LoginChallenge,
   LoginSuccess,
@@ -55,7 +56,12 @@ export type {
   CloudMutationOptions,
   UploadCloudFileOptions,
 } from './modules/cloud/index';
-export type { GetDocumentsOptions } from './modules/documents/index';
+export type { FinancialAccount, FinancialEntry } from './modules/finances/index';
+export type {
+  GetDocumentsOptions,
+  FamilyDocuments,
+  SchoolDocument,
+} from './modules/documents/index';
 export type { QcmOptions, SubmitQcmAnswerParams } from './modules/forms/index';
 export type { SettingsOptions, UpdateSettingsData } from './modules/settings/index';
 export type { DownloadFormat, DownloadOptions, DownloadPhotoOptions } from './core/downloader';

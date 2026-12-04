@@ -1,6 +1,12 @@
 // © 2026 typeof (Scolup) | Licensed under AGPL 3.0
+import { EdUnsupportedModuleError } from '../../core/errors';
 import { edFetch } from '../../core/fetch';
-import { accountSegment, postOptions, requireCurrentAccount } from '../../core/request';
+import {
+  accountSegment,
+  isFamilyAccount,
+  postOptions,
+  requireStudentAccount,
+} from '../../core/request';
 import { requireModule } from '../../core/modules';
 import { encodeBase64 } from '../../core/transform';
 import type { EdContext } from '../../core/context';
@@ -55,7 +61,7 @@ export class HomeworkNamespace {
    * ```
    */
   getHomework = async (options: GetHomeworkOptions = {}): Promise<any> => {
-    const account = requireCurrentAccount(this.ctx);
+    const account = requireStudentAccount(this.ctx);
     requireModule(this.ctx, 'homework', options.mockMode);
     const endpoint = `/${HOMEWORK_SEGMENT}/${account.id}/cahierdetexte.awp?verbe=get`;
     return readResource<any>(this.ctx, 'homework', endpoint, {
@@ -78,7 +84,7 @@ export class HomeworkNamespace {
     date: string | Date,
     options: GetHomeworkForDateOptions = {},
   ): Promise<any> => {
-    const account = requireCurrentAccount(this.ctx);
+    const account = requireStudentAccount(this.ctx);
     requireModule(this.ctx, 'homework', options.mockMode);
     assertValidDate(date, 'date');
     const formattedDate = dayjs(date).format('YYYY-MM-DD');
@@ -130,7 +136,12 @@ export class HomeworkNamespace {
   ): Promise<{ id: number }> => {
     assertPositiveNumber(idContenu, 'idContenu');
     assertNonEmptyString(message, 'message');
-    const account = requireCurrentAccount(this.ctx);
+    if (isFamilyAccount(this.ctx.account))
+      throw new EdUnsupportedModuleError(
+        'Homework is read-only for family accounts',
+        'HOMEWORK_WRITE',
+      );
+    const account = requireStudentAccount(this.ctx);
     requireModule(this.ctx, 'homework', options.mockMode);
     const endpoint = `/${accountSegment(account.typeCompte)}/${account.id}/afaire/commentaires.awp?verbe=post`;
     const result = await edFetch<{ id: number }>(this.ctx, endpoint, {
@@ -151,7 +162,12 @@ async function setDoneState(
 ): Promise<any> {
   assertNonEmptyArray(homeworkIds, 'homeworkIds');
   for (const id of homeworkIds) assertPositiveInteger(id, 'homeworkId');
-  const account = requireCurrentAccount(ctx);
+  if (isFamilyAccount(ctx.account))
+    throw new EdUnsupportedModuleError(
+      'Homework is read-only for family accounts',
+      'HOMEWORK_WRITE',
+    );
+  const account = requireStudentAccount(ctx);
   requireModule(ctx, 'homework', options.mockMode);
   const result = await edFetch<any>(
     ctx,
@@ -165,13 +181,14 @@ async function setDoneState(
       mockMode: options.mockMode,
     },
   );
-  if (!options.mockMode) patchHomeworkDone(ctx, homeworkIds, done);
+  if (!options.mockMode) patchHomeworkDone(ctx, account.id, homeworkIds, done);
   return result;
 }
 
-function patchHomeworkDone(ctx: EdContext, ids: number[], done: boolean): void {
+function patchHomeworkDone(ctx: EdContext, accountId: number, ids: number[], done: boolean): void {
   patchResourceEntries(ctx, 'homework', ids, {
     idField: 'idDevoir',
+    accountId,
     apply: (rec) => {
       if (!('effectue' in rec) || rec.effectue === done) return false;
       rec.effectue = done;

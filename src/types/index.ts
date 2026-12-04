@@ -10,6 +10,16 @@ export interface EdResponse<T> {
 /** Account types from the docs: family is `1`/`2` (older `F`), plus tutor `T` and workspace `W`. */
 export type AccountType = 'E' | 'P' | 'A' | 'F' | '1' | '2' | 'T' | 'W';
 
+export interface FamilyChild {
+  id: number;
+  prenom: string;
+  nom: string;
+  nomEtablissement?: string;
+  photo?: string;
+  classe?: Account['profile']['classe'];
+  modules?: Account['modules'];
+}
+
 export interface Account {
   idLogin: number;
   id: number;
@@ -22,7 +32,9 @@ export interface Account {
   nomEtablissement: string;
   main: boolean;
   accessToken?: string;
+  photo?: string;
   profile: {
+    eleves?: FamilyChild[];
     sexe: 'M' | 'F';
     photo: string;
     classe?: {

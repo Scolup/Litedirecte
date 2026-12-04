@@ -1,6 +1,7 @@
 // © 2026 typeof (Scolup) | Licensed under AGPL 3.0
 import { EdUnsupportedModuleError } from './errors';
 import { type EdContext } from './context';
+import { activeChild, isFamilyAccount } from './request';
 
 /**
  * Friendly names mapped to the verified EcoleDirecte module codes.
@@ -22,7 +23,7 @@ export type ModuleKey = keyof typeof ED_MODULES;
 export function requireModule(ctx: EdContext, key: ModuleKey, mockMode?: boolean): void {
   if (mockMode) return;
   const account = ctx.account;
-  const modules = account?.modules;
+  const modules = isFamilyAccount(account) ? activeChild(ctx)?.modules : account?.modules;
   if (!modules || modules.length === 0) return;
   const code = ED_MODULES[key];
   const found = modules.find((m) => m.code === code);
@@ -38,7 +39,7 @@ export function requireModule(ctx: EdContext, key: ModuleKey, mockMode?: boolean
 export function supports(ctx: EdContext, key: string): boolean {
   if (!(key in ED_MODULES)) return true;
   const account = ctx.account;
-  const modules = account?.modules;
+  const modules = isFamilyAccount(account) ? activeChild(ctx)?.modules : account?.modules;
   if (!modules || modules.length === 0) return true;
   const code = ED_MODULES[key as ModuleKey];
   const found = modules.find((m) => m.code === code);

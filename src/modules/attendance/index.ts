@@ -1,5 +1,6 @@
 // © 2026 typeof (Scolup) | Licensed under AGPL 3.0
-import { requireCurrentAccount } from '../../core/request';
+import { requireStudentAccount } from '../../core/request';
+import { EdApiError } from '../../core/errors';
 import { requireModule } from '../../core/modules';
 import { readResource } from '../../core/cache';
 import type { EdContext } from '../../core/context';
@@ -30,13 +31,16 @@ export class AttendanceNamespace {
    * ```
    */
   getAttendance = async (options: GetAttendanceOptions = {}): Promise<any> => {
-    const account = requireCurrentAccount(this.ctx);
+    const account = requireStudentAccount(this.ctx);
     requireModule(this.ctx, 'attendance', options.mockMode);
     return readResource<any>(
       this.ctx,
       'attendance',
       `/eleves/${account.id}/viescolaire.awp?verbe=get`,
       { accountId: account.id, suffix: 'list', mockMode: options.mockMode, force: options.force },
-    );
+    ).catch((error: unknown) => {
+      if (error instanceof EdApiError && error.code === '210') return {};
+      throw error;
+    });
   };
 }

@@ -1,5 +1,5 @@
 // © 2026 typeof (Scolup) | Licensed under AGPL 3.0
-import { ctxNow, getStorage, isOnline } from './context';
+import { assertAlive, ctxNow, getStorage, isOnline } from './context';
 import type { EdContext } from './context';
 import { EdAuthError, EdOfflineError } from './errors';
 import { sessionEndedError } from './request';
@@ -396,6 +396,7 @@ export interface PatchResourceOptions {
   idField: string;
   /** Restrict to cache keys containing this fragment (e.g. `'|list.'`). */
   keyIncludes?: string;
+  accountId?: number | string;
   /** Mutate one record; return true when it actually changed something. */
   apply: (record: Record<string, unknown>, id: number) => boolean;
 }
@@ -423,6 +424,7 @@ export function patchResourceEntries(
   for (const [key, slot] of [...ctx.cacheMem.entries()]) {
     if (slot.resource !== resource) continue;
     if (opts.keyIncludes && !key.includes(opts.keyIncludes)) continue;
+    if (opts.accountId !== undefined && slot.accountId !== opts.accountId) continue;
     try {
       const raw = JSON.parse(slot.rawJson) as unknown;
       if (!visit(raw)) continue;
@@ -493,6 +495,7 @@ export async function deleteEntries(
 }
 
 export async function cachedRead(ctx: EdContext, opts: CachedReadOptions): Promise<unknown> {
+  assertAlive(ctx);
   const now = ctxNow(ctx);
   const startGen = ctx.sessionGen;
   const { resource, key, accountId, force, fetchRaw } = opts;
@@ -506,6 +509,7 @@ export async function cachedRead(ctx: EdContext, opts: CachedReadOptions): Promi
         return serveOffline(ctx, offlineMem.value);
       }
       const offlinePersisted = await loadPersisted(ctx, key);
+      if (ctx.sessionGen !== startGen || ctx.destroyed) throw sessionEndedError();
       if (offlinePersisted && String(offlinePersisted.accountId) === String(accountId)) {
         return serveOffline(ctx, promotePersisted(ctx, key, offlinePersisted, resource, accountId));
       }
@@ -528,6 +532,7 @@ export async function cachedRead(ctx: EdContext, opts: CachedReadOptions): Promi
       void deletePersisted(ctx, key);
     } else {
       const persisted = await loadPersisted(ctx, key);
+      if (ctx.sessionGen !== startGen || ctx.destroyed) throw sessionEndedError();
       if (persisted && String(persisted.accountId) === String(accountId)) {
         const state = entryState(ctx, persisted.fetchedAt, key, now);
         if (state === 'dead') {
@@ -550,6 +555,7 @@ export async function cachedRead(ctx: EdContext, opts: CachedReadOptions): Promi
   const inflight = ctx.cacheInflight.get(key);
   if (inflight) {
     const joined = await inflight;
+    if (ctx.sessionGen !== startGen || ctx.destroyed) throw sessionEndedError();
     if (joined !== null && joined !== undefined) return joined;
   }
 

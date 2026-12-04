@@ -1,6 +1,7 @@
 // © 2026 typeof (Scolup) | Licensed under AGPL 3.0
 import { edFetch } from '../../core/fetch';
-import { postOptions, requireCurrentAccount } from '../../core/request';
+import { EdUnsupportedModuleError } from '../../core/errors';
+import { isFamilyAccount, postOptions, requireCurrentAccount } from '../../core/request';
 import { readResource } from '../../core/cache';
 import type { EdContext } from '../../core/context';
 
@@ -57,6 +58,21 @@ export class SettingsNamespace {
       suffix: 'list',
       mockMode: options.mockMode,
       force: options.force,
+    });
+  };
+
+  getFamilyContactDetails = async (options: SettingsOptions = {}): Promise<unknown> => {
+    const account = requireCurrentAccount(this.ctx);
+    if (!isFamilyAccount(account)) {
+      throw new EdUnsupportedModuleError(
+        'Contact details require a family account',
+        'FAMILY_DETAILS',
+      );
+    }
+    return readResource(this.ctx, 'settings', '/famillecoordonnees.awp?verbe=get', {
+      ...options,
+      accountId: account.id,
+      suffix: 'family.contact',
     });
   };
 

@@ -78,7 +78,7 @@ describe('Cloud Module', () => {
     expect(lastRequest!.url).toContain('idFolder=folder_a%2Fb');
   });
 
-  it('uses the student cloud path for family accounts', async () => {
+  it('uses the numeric account type in the family cloud path', async () => {
     ld.ctx.account = testAccount({ typeCompte: '1' });
     globalThis.fetch = async (input) => {
       lastRequest = { url: input.toString(), method: 'POST', body: undefined };
@@ -90,7 +90,7 @@ describe('Cloud Module', () => {
 
     await ld.cloud.getCloud();
 
-    expect(lastRequest!.url).toContain('https://api.ecoledirecte.com/v3/cloud/E/9876.awp');
+    expect(lastRequest!.url).toContain('https://api.ecoledirecte.com/v3/cloud/1/9876.awp');
   });
 
   it('uses apip and P for staff cloud paths', async () => {

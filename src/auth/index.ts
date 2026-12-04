@@ -4,7 +4,10 @@ import {
   clearSession as clearSessionState,
   loadSession as loadSessionState,
   switchAccount as switchAccountState,
+  restoreActiveChild,
+  selectChild,
 } from '../core/store';
+import { activeChild, familyChildren, isFamilyAccount } from '../core/request';
 import {
   buildApiUrl,
   buildRequestBody,
@@ -137,6 +140,11 @@ export class AuthNamespace {
    * ```
    */
   getAccounts = (): Account[] => this.ctx.accounts ?? [];
+
+  isFamilyAccount = (): boolean => isFamilyAccount(this.ctx.account);
+  getChildren = () => familyChildren(this.ctx.account);
+  getActiveChild = () => activeChild(this.ctx);
+  selectChild = (childId: number): Promise<void> => selectChild(this.ctx, childId);
 
   /**
    * Switch the current account and persist the session.
@@ -523,11 +531,16 @@ async function handleLoginSuccess(
   if (!main) {
     throw new EdAuthError('No account returned', 'NO_ACCOUNT');
   }
-  if (main.typeCompte !== 'E') {
+  if (main.typeCompte !== 'E' && !isFamilyAccount(main)) {
     throw new EdAuthError(getFriendlyErrorMessage('600', 'User type not supported'), '600');
   }
+  const sameAccount = ctx.account?.id === main.id && ctx.account.typeCompte === main.typeCompte;
   ctx.account = main;
   ctx.accounts = accounts;
+  if (!sameAccount) {
+    ctx.activeChildId = undefined;
+    await restoreActiveChild(ctx);
+  }
 
   if (options.rememberMe) {
     const storage = getConfig(ctx).storage;

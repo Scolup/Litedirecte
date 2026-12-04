@@ -114,7 +114,7 @@ describe('Timeline Module', () => {
     expect(result.postits[0].contenu).toBe('Important reminder!');
   });
 
-  it('fetches common timeline from the student host for student and family accounts', async () => {
+  it('uses Post-its for family accounts and common timeline for students', async () => {
     for (const typeCompte of ['E', '1'] as const) {
       ld.ctx.account = testAccount({ typeCompte });
       requests = [];
@@ -130,7 +130,7 @@ describe('Timeline Module', () => {
 
       expect(requests.length).toBe(1);
       expect(requests[0].url).toContain(
-        'https://api.ecoledirecte.com/v3/E/9876/timelineAccueilCommun.awp',
+        typeCompte === '1' ? '/1/9876/postits.awp' : '/E/9876/timelineAccueilCommun.awp',
       );
     }
   });

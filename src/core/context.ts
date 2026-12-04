@@ -22,6 +22,7 @@ export interface EdContext {
   /** Cookie header captured during the GTK handshake, forwarded to Procsy on login. */
   procsyCookie?: string;
   account?: Account;
+  activeChildId?: number;
   accounts?: Account[];
   lastTokenRefresh?: Date;
   sessionGen: number;

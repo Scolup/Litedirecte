@@ -80,7 +80,11 @@ describe('Timetable Module', () => {
   });
 
   it('uses the student segment for family accounts', async () => {
-    ld.ctx.account = testAccount({ typeCompte: '1' });
+    const account = testAccount({ typeCompte: '1' });
+    ld.ctx.account = {
+      ...account,
+      profile: { ...account.profile, eleves: [{ id: 21, prenom: 'Camille', nom: 'Test' }] },
+    };
     globalThis.fetch = async (input) => {
       requests.push({ url: input.toString(), method: 'POST', body: undefined });
       return new Response(
@@ -97,8 +101,8 @@ describe('Timetable Module', () => {
     await ld.timetable.getTimetableIcalUrl();
 
     expect(requests.length).toBe(2);
-    expect(requests[0].url).toContain('/E/9876/emploidutemps.awp');
-    expect(requests[1].url).toContain('/ical/E/9876/url.awp');
+    expect(requests[0].url).toContain('/E/21/emploidutemps.awp');
+    expect(requests[1].url).toContain('/ical/E/21/url.awp');
   });
 
   it('retrieves ICAL timetable URL', async () => {

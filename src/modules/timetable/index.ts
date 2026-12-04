@@ -1,6 +1,6 @@
 // © 2026 typeof (Scolup) | Licensed under AGPL 3.0
 import { edFetch } from '../../core/fetch';
-import { accountLetter, postOptions, requireCurrentAccount } from '../../core/request';
+import { accountLetter, postOptions, requireStudentAccount } from '../../core/request';
 import { requireModule } from '../../core/modules';
 import { assertValidDate } from '../../core/validate';
 import { EdValidationError } from '../../core/errors';
@@ -48,7 +48,7 @@ export class TimetableNamespace {
    * ```
    */
   getTimetable = async (options: GetTimetableOptions = {}): Promise<any> => {
-    const account = requireCurrentAccount(this.ctx);
+    const account = requireStudentAccount(this.ctx);
     requireModule(this.ctx, 'timetable', options.mockMode);
     if (options.startDate !== undefined) assertValidDate(options.startDate, 'startDate');
     if (options.endDate !== undefined) assertValidDate(options.endDate, 'endDate');
@@ -84,7 +84,7 @@ export class TimetableNamespace {
    * ```
    */
   getTimetableIcalUrl = async (options: TimetableIcalUrlOptions = {}): Promise<string> => {
-    const account = requireCurrentAccount(this.ctx);
+    const account = requireStudentAccount(this.ctx);
     requireModule(this.ctx, 'timetable', options.mockMode);
     const endpoint = `/ical/${accountLetter(account.typeCompte)}/${account.id}/url.awp?verbe=get`;
 

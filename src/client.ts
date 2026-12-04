@@ -13,7 +13,7 @@ import {
   type EdContext,
 } from './core/context';
 import { destroyRateLimiter } from './core/fetch';
-import { notLoggedInError } from './core/request';
+import { isFamilyAccount, notLoggedInError } from './core/request';
 import { stopTokenKeepalive } from './core/health';
 import {
   flushQueue,
@@ -41,6 +41,7 @@ import { MessagesNamespace } from './modules/messages/index';
 import { TimelineNamespace } from './modules/timeline/index';
 import { AttendanceNamespace } from './modules/attendance/index';
 import { CloudNamespace } from './modules/cloud/index';
+import { FinancesNamespace } from './modules/finances/index';
 import { DocumentsNamespace } from './modules/documents/index';
 import { QcmsNamespace } from './modules/forms/index';
 import { SettingsNamespace } from './modules/settings/index';
@@ -97,6 +98,7 @@ export class Litedirecte {
   readonly attendance: AttendanceNamespace;
   readonly cloud: CloudNamespace;
   readonly documents: DocumentsNamespace;
+  readonly finances: FinancesNamespace;
   readonly qcms: QcmsNamespace;
   readonly settings: SettingsNamespace;
   readonly downloads: DownloadsNamespace;
@@ -158,6 +160,7 @@ export class Litedirecte {
     this.attendance = new AttendanceNamespace(this.ctx);
     this.cloud = new CloudNamespace(this.ctx);
     this.documents = new DocumentsNamespace(this.ctx);
+    this.finances = new FinancesNamespace(this.ctx);
     this.qcms = new QcmsNamespace(this.ctx);
     this.settings = new SettingsNamespace(this.ctx);
     this.downloads = new DownloadsNamespace(this.ctx);
@@ -451,7 +454,10 @@ export class Litedirecte {
       cloud: () => this.cloud.getCloud({ force: true }),
     } as Record<Resource, () => Promise<unknown>>;
     try {
-      const result = await collectGetAll(ctx, ignore, jobs, (out, resource, value) => {
+      const resourcesToIgnore: Resource[] = isFamilyAccount(ctx.account)
+        ? [...ignore, 'cloud']
+        : ignore;
+      const result = await collectGetAll(ctx, resourcesToIgnore, jobs, (out, resource, value) => {
         out[resource] = value;
       });
       touchGetAllSuccess(ctx);

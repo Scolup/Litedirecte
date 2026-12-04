@@ -8,11 +8,13 @@ The authentication module is the gateway to Litedirecte. It manages everything r
 
 ## Hosts and account routing
 
-The SDK follows EcoleDirecte host rules: `api.ecoledirecte.com` for E/F/T/W and for login/GTK/doubleauth; `apip.ecoledirecte.com` for P/A after login. `by-type` endpoints resolve at request time from the current account type. Student-scoped paths (timetable, iCal, timeline, cloud) always use the `E` segment; numeric family types (`1`, `2`, `F`) also map to it, but the SDK only logs in student accounts. Session-expired codes that trigger refresh+replay are `401`, `520`, `525` (`521` is surfaced as its server message).
+The SDK follows EcoleDirecte host rules: `api.ecoledirecte.com` for E/F/T/W and for login/GTK/doubleauth; `apip.ecoledirecte.com` for P/A after login. `by-type` endpoints resolve at request time from the current account type. Student-scoped requests use the linked child's ID and student routes. Messages, documents, and finances use the family session. `ld.settings.getFamilyContactDetails()` reads the family's contact information. `getAll()` excludes family cloud storage, including during prefetch and polling. Pass `{ childId }` to read a linked student's mailbox or Cloud with the family session. ÉcoleDirecte controls access. Family sessions cannot update a student's completed homework or send homework comments. Session-expired codes that trigger refresh+replay are `401`, `520`, `525` (`521` is surfaced as its server message).
 
 ## Supported accounts
 
-Only student accounts (`typeCompte: "E"`) can log in. Family, teacher and staff accounts are rejected after the credentials step with an `EdAuthError` carrying code `600` (`User type not supported`), before any session is stored.
+Students (`E`) and families (`1`, `2`, legacy `F`) can log in. Other types return code `600`.
+
+For a family account, `ld.auth.getChildren()` returns the linked students. The first linked student is used by default. Call `await ld.auth.selectChild(child.id)` to change the selection. It is restored upon reload when storage is configured. Family finances are available via `ld.finances.getAccounts()` and `ld.finances.getInvoices()`.
 ## 🚀 Getting Started
 
 Create a `Litedirecte` instance, then log in with your username and password. The constructor performs no I/O and never loads a session by itself — restoring a saved session stays explicit via `ld.auth.loadSession()`.

@@ -1,6 +1,6 @@
 // © 2026 typeof (Scolup) | Licensed under AGPL 3.0
 import { edFetch } from '../../core/fetch';
-import { accountLetter, postOptions, requireCurrentAccount } from '../../core/request';
+import { postOptions, requireCurrentAccount, requireStudentAccount } from '../../core/request';
 import { assertIntegerInRange, assertNonEmptyString } from '../../core/validate';
 import { EdValidationError } from '../../core/errors';
 import { readResource } from '../../core/cache';
@@ -8,6 +8,8 @@ import type { EdContext } from '../../core/context';
 import type { CloudNode, CloudEntry, CloudFileNode } from '../../types';
 
 export interface GetCloudOptions {
+  /** Read the cloud of a student linked to the active family session. */
+  childId?: number;
   /** Open a subfolder; omit for the root. */
   folderId?: string;
   depth?: number;
@@ -24,7 +26,7 @@ export interface UploadCloudFileOptions extends CloudMutationOptions {}
 
 /** Cloud paths use the account letter; staff (`A`) uses `P` (docs: family/student cloud). */
 function cloudType(typeCompte: string | undefined): string {
-  return typeCompte === 'A' ? 'P' : accountLetter(typeCompte);
+  return typeCompte === 'A' ? 'P' : (typeCompte ?? 'E');
 }
 
 /**
@@ -47,7 +49,10 @@ export class CloudNamespace {
    * ```
    */
   getCloud = async (options: GetCloudOptions = {}): Promise<CloudEntry[]> => {
-    const account = requireCurrentAccount(this.ctx);
+    const account =
+      options.childId === undefined
+        ? requireCurrentAccount(this.ctx)
+        : requireStudentAccount(this.ctx, options.childId);
     const folder = options.folderId ? `&idFolder=${encodeURIComponent(options.folderId)}` : '';
     const endpoint = `/cloud/${cloudType(account.typeCompte)}/${account.id}.awp?verbe=get${folder}`;
     const { depth, mockMode, force } = options;

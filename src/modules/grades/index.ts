@@ -1,5 +1,5 @@
 // © 2026 typeof (Scolup) | Licensed under AGPL 3.0
-import { requireCurrentAccount } from '../../core/request';
+import { requireStudentAccount } from '../../core/request';
 import { requireModule } from '../../core/modules';
 import { readResource } from '../../core/cache';
 import type { EdContext } from '../../core/context';
@@ -7,6 +7,7 @@ import type { Correlation } from '../timeline/correlator';
 import { correlateGrades } from '../timeline/correlator';
 
 export interface GetGradesOptions {
+  childId?: number;
   /** School year (`2024-2025`); omit for the current year. */
   year?: string;
   /** @deprecated Use `year`. Kept for compatibility; sent as `anneeScolaire`. */
@@ -38,7 +39,7 @@ export class GradesNamespace {
    * ```
    */
   getGrades = async (options: GetGradesOptions = {}): Promise<any> => {
-    const account = requireCurrentAccount(this.ctx);
+    const account = requireStudentAccount(this.ctx, options.childId);
     requireModule(this.ctx, 'grades', options.mockMode);
     const endpoint = `/eleves/${account.id}/notes.awp?verbe=get`;
     const year = options.year ?? options.periodId ?? '';

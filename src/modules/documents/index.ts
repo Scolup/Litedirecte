@@ -1,6 +1,6 @@
 // © 2026 typeof (Scolup) | Licensed under AGPL 3.0
 import { edFetch } from '../../core/fetch';
-import { requireCurrentAccount } from '../../core/request';
+import { isFamilyAccount, requireCurrentAccount } from '../../core/request';
 import { readResource } from '../../core/cache';
 import type { EdContext } from '../../core/context';
 
@@ -10,6 +10,23 @@ export interface GetDocumentsOptions {
   mockMode?: boolean;
   /** Skip the cache, fetch from the network, and write the result through. */
   force?: boolean;
+}
+
+export interface SchoolDocument {
+  id?: number | string;
+  libelle?: string;
+  date?: string | Date;
+  type?: string;
+}
+
+export interface FamilyDocuments {
+  factures?: SchoolDocument[];
+  notes?: SchoolDocument[];
+  viescolaire?: SchoolDocument[];
+  administratifs?: SchoolDocument[];
+  adultes?: SchoolDocument[];
+  inscriptions?: SchoolDocument[];
+  entreprises?: SchoolDocument[];
 }
 
 /** Document endpoint and `listesPieces` flag per account type (docs: student/family/adult). */
@@ -51,12 +68,15 @@ export class DocumentsNamespace {
   getDocuments = async (options: GetDocumentsOptions = {}): Promise<any> => {
     const account = requireCurrentAccount(this.ctx);
     const base = documentsEndpoint(account.typeCompte);
-    const archive = options.archive ? `&archive=${encodeURIComponent(options.archive)}` : '';
+    const archive =
+      isFamilyAccount(account) || options.archive
+        ? `&archive=${encodeURIComponent(options.archive ?? '')}`
+        : '';
     const separator = base.includes('?') ? '&' : '?';
     const endpoint = `${base}${separator}verbe=get${archive}`;
     return readResource<any>(this.ctx, 'documents', endpoint, {
       accountId: account.id,
-      suffix: `list.archive=${options.archive ?? ''}`,
+      suffix: `${isFamilyAccount(account) ? 'family.' : ''}list.archive=${options.archive ?? ''}`,
       host: account.typeCompte === 'P' || account.typeCompte === 'A' ? 'apip' : 'api',
       mockMode: options.mockMode,
       force: options.force,
