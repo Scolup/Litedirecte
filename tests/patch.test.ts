@@ -3,7 +3,7 @@
 // Regression guard for patchResourceEntries (shared by homework markAsDone and
 // messages markAsRead). Two things matter: the optimistic cache patch is applied,
 // and the entry's fetchedAt follows the injected clock rather than Date.now().
-import { describe, expect, test } from 'bun:test';
+import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 import { Litedirecte } from '../src/index';
 import { createMemoryStorage } from '../src/core/storage';
 import { writeEntry, keyFor } from '../src/core/cache';
@@ -30,6 +30,16 @@ function loggedIn(storage = createMemoryStorage()) {
 }
 
 describe('patchResourceEntries', () => {
+  let originalFetch: typeof globalThis.fetch;
+
+  beforeEach(() => {
+    originalFetch = globalThis.fetch;
+  });
+
+  afterEach(() => {
+    globalThis.fetch = originalFetch;
+  });
+
   test('marks homework done in the cached index and persists it', async () => {
     const storage = createMemoryStorage();
     const ld = loggedIn(storage);
