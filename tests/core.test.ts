@@ -2,6 +2,15 @@
 import { describe, it, expect, beforeEach, afterEach, mock } from 'bun:test';
 import { Litedirecte, createMemoryStorage, encryptedStorage, nodeStorage } from '../src/index';
 import { EdRateLimitError, EdNetworkError } from '../src/core/errors';
+import { buildDefaultUserAgent } from '../src/core/context';
+
+describe('Default user agent', () => {
+  it('does not impersonate the EcoleDirecte mobile app', () => {
+    const userAgent = buildDefaultUserAgent();
+    expect(userAgent).not.toContain('EDMOBILE');
+    expect(userAgent).toContain('Mozilla/5.0');
+  });
+});
 
 describe('Core Fetch Mechanism & Error Handling', () => {
   let originalFetch: typeof globalThis.fetch;
@@ -429,13 +438,12 @@ describe('Core Fetch Mechanism & Error Handling', () => {
 
     it('verifies lazy default user-agent initialization and preservation of a custom userAgent', () => {
       const { getConfig } = require('../src/core/context');
-      const { ED_VERSION } = require('../src/core/http');
+      const { buildDefaultUserAgent } = require('../src/core/context');
 
       ld.configure({ userAgent: '' });
       const config1 = getConfig(ld.ctx);
-      expect(config1.userAgent).toBe(
-        `Litedirecte/1.0 (iPhone; CPU OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.5.2 Mobile/15E148 EDMOBILE v${ED_VERSION}`,
-      );
+      expect(config1.userAgent).toBe(buildDefaultUserAgent());
+      expect(config1.userAgent).not.toContain('EDMOBILE');
 
       ld.configure({ userAgent: 'CustomAgent/1.0' });
       const config2 = getConfig(ld.ctx);
