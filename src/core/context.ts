@@ -1,7 +1,6 @@
 // © 2026 typeof (Scolup) | Licensed under AGPL 3.0
 import type { Account, EdConfig, StorageAdapter } from '../types';
 import { EdValidationError } from './errors';
-import { ED_VERSION } from './http';
 import {
   createMemoryStorage,
   localStorageStorage,
@@ -230,7 +229,10 @@ export function setToken(ctx: EdContext, token: string): void {
 }
 
 export function buildDefaultUserAgent(): string {
-  return `Litedirecte/1.0 (iPhone; CPU OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.5.2 Mobile/15E148 EDMOBILE v${ED_VERSION}`;
+  // EcoleDirecte's WAF now rejects user agents that impersonate its mobile
+  // app (`EDMOBILE`), answering every API call with a 403. Present the SDK as
+  // the mobile Safari client it effectively is instead.
+  return `Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.5.2 Mobile/15E148 Safari/604.1`;
 }
 
 export function getConfig(ctx: EdContext): EdConfig {

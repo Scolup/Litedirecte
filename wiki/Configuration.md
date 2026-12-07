@@ -24,7 +24,7 @@ ld.configure({ maxRetries: 2 });
 
 | Option | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `userAgent` | `string` | *(Modern iOS mobile user agent)* | Custom User-Agent header for API requests. |
+| `userAgent` | `string` | *(Mobile Safari user agent)* | Custom User-Agent header for API requests. Do not impersonate the EcoleDirecte mobile app (`EDMOBILE`): its WAF rejects those requests with a 403. |
 | `proxyUrl` | `string` | `undefined` | Base URL of a proxy server to relay all API requests through (e.g. to bypass CORS in browsers). Must be a valid absolute `http(s)` URL; a trailing slash is stripped. See [Proxy](#-proxy) below. |
 | `maxRetries` | `number` | `3` | Number of times to automatically retry failed requests (e.g. on HTTP 500 or timeout). Integer `>= 0`. |
 | `retryDelay` | `number` | `500` | Initial delay between retries in milliseconds (uses exponential backoff with ±20% jitter, capped at 8 s; HTTP 429 honors `Retry-After`, capped at 30 s). Finite `>= 0`. |
